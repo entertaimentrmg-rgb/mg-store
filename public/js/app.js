@@ -443,7 +443,7 @@
       document.documentElement.setAttribute('data-theme', saved);
     }
     $('themeToggle').addEventListener('click', () => {
-      const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+      const curr = document.documentElement.getAttribute('data-theme') || 'light';
       const next = curr === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('mg-theme', next);

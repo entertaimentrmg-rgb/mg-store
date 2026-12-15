@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/logo.webp">
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -21,25 +21,25 @@
   <!-- TOP GOLD SCROLL PROGRESS BAR -->
   <progress class="scroll-progress" id="scrollProgress" value="0" max="100" aria-hidden="true"></progress>
 
-  <!-- FLOATING GLASS CAPSULE NAVBAR -->
+  <!-- FULL-WIDTH APPLE-STYLE FROSTED NAVBAR -->
   <div class="nav-shell">
     <nav class="site-nav" aria-label="Navigasi utama">
       <a class="logo" href="#top">
-        <img src="/assets/logo.webp" alt="MG STORE" width="32" height="32">
+        <img src="/assets/logo.webp" alt="MG STORE" width="28" height="28">
         <span>MG STORE</span>
       </a>
       <div class="nav-links" id="navLinks">
         <a href="#katalog">Katalog</a>
-        <a href="#service">Service HP</a>
+        <a href="#service">Service</a>
         <a href="#qc-lab">20-Point QC</a>
         <a href="#tukartambah">Trade-In</a>
-        <a href="#faq">FAQ</a>
+        <a href="#faq">Bantuan</a>
       </div>
       <div class="nav-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Ubah tema" title="Ubah tema Terang/Gelap">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Ubah tema" title="Ubah tema">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <a class="btn-gold sm" id="navWa" href="#kontak" target="_blank" rel="noopener noreferrer">Chat WA</a>
+        <a class="btn-gold sm" id="navWa" href="#kontak" target="_blank" rel="noopener noreferrer">Hubungi Kami</a>
         <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -47,51 +47,41 @@
     </nav>
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="#katalog">Katalog Unit</a>
-      <a href="#service">Service HP Profesional</a>
-      <a href="#qc-lab">20-Point QC Lab</a>
+      <a href="#service">Service HP</a>
+      <a href="#qc-lab">20-Point QC</a>
       <a href="#tukartambah">Tukar Tambah</a>
-      <a href="#testimoni">Testimoni</a>
-      <a href="#faq">FAQ</a>
-      <a href="#kontak">Kontak &amp; Lokasi</a>
+      <a href="#faq">Bantuan</a>
+      <a href="#kontak">Kontak</a>
     </div>
   </div>
 
-  <!-- CINEMATIC SPLIT HERO -->
+  <!-- APPLE / SAMSUNG EDITORIAL HERO -->
   <header class="hero" id="top">
-    <div class="hero-glow" aria-hidden="true"></div>
-    <div class="hero-orb-a" aria-hidden="true"></div>
-    <div class="hero-orb-b" aria-hidden="true"></div>
-    <div class="hero-grid-lines" aria-hidden="true"></div>
     <div class="in hero-split">
       <div class="hero-copy">
         <div class="hero-pills rv">
           <span class="pill-mono">BUY · SELL · TRADE · SERVICE</span>
           <span class="pill-live"><i class="pulse-dot"></i><span id="liveStockPill">Memuat stok...</span></span>
         </div>
-        <h1 class="rv">HP bekas.<br><span class="serif-gold">Standar flagship.</span></h1>
-        <p class="hero-lead rv">Kurasi HP bekas lolos 20+ titik QC sekaligus layanan <strong>Service HP Profesional</strong> bergaransi — ganti LCD, baterai, IC, hingga mati total bisa ditunggu.</p>
+        <h1 class="rv">HP bekas.<br><span class="accent-gradient">Standar baru.</span></h1>
+        <p class="hero-lead rv">Dikurasi satu per satu dengan 20+ titik uji hardware, dilengkapi layanan Service HP bergaransi resmi toko.</p>
         <div class="cta-row rv">
-          <a class="btn-gold lg" href="#katalog">Jelajahi Katalog ↓</a>
-          <button class="btn-glass lg" type="button" id="heroXrayBtn">⚡ Bedah Mesin 3D</button>
-          <a class="btn-glass lg" href="#service">Service HP</a>
+          <a class="btn-gold lg" href="#katalog">Lihat Katalog</a>
+          <button class="btn-glass lg" type="button" id="heroXrayBtn">Inspeksi 3D</button>
+          <a class="btn-link lg" href="#service">Service HP ›</a>
         </div>
         <div class="hero-metrics rv" id="stats"></div>
       </div>
 
       <div class="hero-visual rv">
         <div class="stage3d-card">
-          <span class="hud-corner tl" aria-hidden="true"></span>
-          <span class="hud-corner tr" aria-hidden="true"></span>
-          <span class="hud-corner bl" aria-hidden="true"></span>
-          <span class="hud-corner br" aria-hidden="true"></span>
-
           <div class="stage3d-top">
-            <span class="hud-tag"><i class="pulse-dot"></i> INTERACTIVE 3D HARDWARE LAB</span>
+            <span class="hud-tag">3D HARDWARE INSPECTION</span>
             <div class="finish-bar" role="group" aria-label="Pilih warna titanium 3D">
-              <button type="button" class="fin-dot obsidian on" data-3d-finish="obsidian" title="Obsidian Titanium" aria-label="Obsidian Titanium"></button>
+              <button type="button" class="fin-dot obsidian on" data-3d-finish="obsidian" title="Obsidian" aria-label="Obsidian"></button>
               <button type="button" class="fin-dot gold" data-3d-finish="gold" title="Desert Gold" aria-label="Desert Gold"></button>
               <button type="button" class="fin-dot titanium" data-3d-finish="titanium" title="Natural Titanium" aria-label="Natural Titanium"></button>
-              <button type="button" class="fin-dot pacific" data-3d-finish="pacific" title="Deep Pacific" aria-label="Deep Pacific"></button>
+              <button type="button" class="fin-dot pacific" data-3d-finish="pacific" title="Deep Blue" aria-label="Deep Blue"></button>
             </div>
           </div>
 
@@ -100,14 +90,14 @@
           </div>
 
           <div class="stage3d-controls" role="tablist" aria-label="Mode kamera 3D">
-            <button type="button" class="hud-btn on" data-3d-mode="studio">360° Studio</button>
-            <button type="button" class="hud-btn" data-3d-mode="exploded">⚡ X-Ray Mesin</button>
-            <button type="button" class="hud-btn" data-3d-mode="camera">Optik Kamera</button>
-            <button type="button" class="hud-btn" data-3d-mode="display">OLED &amp; Face ID</button>
+            <button type="button" class="hud-btn on" data-3d-mode="studio">360° View</button>
+            <button type="button" class="hud-btn" data-3d-mode="exploded">X-Ray Mesin</button>
+            <button type="button" class="hud-btn" data-3d-mode="camera">Kamera</button>
+            <button type="button" class="hud-btn" data-3d-mode="display">Layar</button>
           </div>
 
-          <div class="stage3d-caption mono" id="hudCaption">
-            MODE 360° STUDIO · Geser untuk memutar unit 360° secara real-time
+          <div class="stage3d-caption" id="hudCaption">
+            Geser untuk memutar unit 360° secara real-time
           </div>
         </div>
       </div>
