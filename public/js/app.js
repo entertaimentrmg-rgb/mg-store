@@ -316,7 +316,7 @@
             </div>
             <div class="price-row">
               <span class="price-now">${formatRp(p.price)}</span>
-              ${hasDiscount ? `<span class="price-old">${formatRp(p.original_price)}</span>` : ''}
+              ${hasDiscount ? `<span class="price-old">${formatRp(p.original_price)}</span>` : (!p.sold ? '<span class="nego-pill">BISA NEGO</span>' : '')}
             </div>
             <div class="prod-actions">
               <button type="button" class="btn-glass sm" data-detail="${p.id}">Detail</button>
@@ -602,8 +602,38 @@
     if (e.key === 'Escape' && !$('productModal').hidden) closeProductModal();
   });
 
+  // Scroll progress bar, capsule navbar shrink & active section spy
+  function initScrollChoreography() {
+    const bar = $('scrollProgress');
+    const navShell = document.querySelector('.nav-shell');
+    const navAnchors = [...document.querySelectorAll('.nav-links a')];
+    const sections = navAnchors
+      .map((a) => document.querySelector(a.getAttribute('href')))
+      .filter(Boolean);
+
+    const onScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar && docHeight > 0) {
+        bar.value = Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)));
+      }
+      if (navShell) {
+        navShell.classList.toggle('scrolled', scrollTop > 40);
+      }
+      let currentId = '';
+      for (const sec of sections) {
+        if (scrollTop >= sec.offsetTop - 160) currentId = '#' + sec.id;
+      }
+      navAnchors.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === currentId));
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   initTheme();
   initMobileMenu();
+  initScrollChoreography();
   initServiceForm();
   initTradeForm();
   renderStaticSections();
