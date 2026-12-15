@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MG STORE · Command Center &amp; SOC</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="/assets/logo.webp">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <main class="login-wrap" id="loginView">
+    <div class="login-grid-bg" aria-hidden="true"></div>
+    <div class="login-card">
+      <div class="login-badge">SECURITY OPERATIONS · ZERO-TRUST GATE</div>
+      <img class="login-logo" src="/assets/logo.webp" alt="MG STORE">
+      <h1>MG STORE Console</h1>
+      <p class="mut">Autentikasi terenkripsi scrypt · CSRF + HttpOnly Session</p>
+      <form id="loginForm" class="stack" autocomplete="off">
+        <label>
+          <span>Username</span>
+          <input name="username" type="text" required autocomplete="username" placeholder="admin">
+        </label>
+        <label>
+          <span>Password</span>
+          <input name="password" type="password" required autocomplete="current-password" placeholder="••••••••••••">
+        </label>
+        <div class="alert err" id="loginErr" hidden></div>
+        <button class="btn primary full-w" type="submit" id="loginBtn">Autentikasi &amp; Masuk</button>
+      </form>
+      <div class="login-foot">
+        <span>Proteksi: Lockout 5x · Rate Limit · WAF</span>
+        <a href="/">← Storefront</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- COMMAND CENTER SHELL -->
+  <div class="shell" id="dashboardView" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-head">
+        <img src="/assets/logo.webp" alt="MG STORE">
+        <div>
+          <strong>MG STORE</strong>
+          <span class="mono">COMMAND CENTER</span>
+        </div>
+      </div>
+
+      <div class="sb-status">
+        <span class="dot-live"></span>
+        <span class="mono" id="sbRuntime">API ONLINE · SQLITE WAL</span>
+      </div>
+
+      <nav class="sb-nav" aria-label="Menu Admin">
+        <div class="sb-group">OPERATIONS</div>
+        <button type="button" class="sb-item on" data-view="overview">
+          <span>Overview &amp; Analytics</span>
+        </button>
+        <button type="button" class="sb-item" data-view="products">
+          <span>Katalog Unit</span>
+          <span class="sb-pill" id="navProdCount">0</span>
+        </button>
+        <button type="button" class="sb-item" data-view="inquiries">
+          <span>Inbox &amp; Trade-In</span>
+          <span class="sb-pill accent" id="navInqCount">0</span>
+        </button>
+
+        <div class="sb-group">SECURITY (SOC)</div>
+        <button type="button" class="sb-item" data-view="soc">
+          <span>Audit &amp; Posture</span>
+          <span class="sb-pill danger" id="navBlockedCount">0</span>
+        </button>
+        <button type="button" class="sb-item" data-view="waf">
+          <span>WAF &amp; IP Blocklist</span>
+        </button>
+        <button type="button" class="sb-item" data-view="sessions">
+          <span>Active Sessions</span>
+        </button>
+
+        <div class="sb-group">SYSTEM</div>
+        <button type="button" class="sb-item" data-view="settings">
+          <span>Pengaturan Toko</span>
+        </button>
+        <a class="sb-item" href="/api/admin/backup" id="backupLink">
+          <span>Export Backup JSON</span>
+        </a>
+      </nav>
+
+      <div class="sb-foot">
+        <div class="sb-user">
+          <div class="avatar-dot">A</div>
+          <div>
+            <strong id="adminBadge">admin</strong>
+            <span class="mono">OWNER · PROTECTED</span>
+          </div>
+        </div>
+        <button type="button" class="btn danger sm full-w" id="logoutBtn">Keluar Sesi</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn ghost sm mobile-only" id="sbToggle">☰</button>
+          <div>
+            <h1 id="viewTitle">Overview &amp; Analytics</h1>
+            <p class="mut" id="viewSubtitle">Ringkasan inventori, performa katalog, dan telemetri keamanan real-time.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="btn primary sm" id="openNewProdBtn">+ Tambah Unit</button>
+          <a class="btn ghost sm" href="/" target="_blank" rel="noopener noreferrer">Storefront ↗</a>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <div class="alert warn" id="pwdWarnBanner" hidden>
+          <strong>Peringatan Keamanan:</strong> Akun masih menggunakan password default. Segera rotasi password di menu <strong>Audit &amp; Posture</strong>.
+        </div>
+
+        <!-- VIEW: OVERVIEW -->
+        <section class="view" id="view-overview">
+          <div class="kpi-grid">
+            <article class="kpi">
+              <div class="kpi-top"><span>Nilai Stok Ready</span><span class="tag ok">LIVE</span></div>
+              <strong id="kpiReadyVal">Rp0</strong>
+              <small id="kpiReadySub">0 unit siap jual</small>
+            </article>
+            <article class="kpi">
+              <div class="kpi-top"><span>Total Terjual</span><span class="tag gold">SALES</span></div>
+              <strong id="kpiSoldVal">Rp0</strong>
+              <small id="kpiSoldSub">0 unit terjual</small>
+            </article>
+            <article class="kpi">
+              <div class="kpi-top"><span>Inbox &amp; Trade-In</span><span class="tag warn">INBOX</span></div>
+              <strong id="kpiInqUnread">0</strong>
+              <small id="kpiInqTotal">0 total permintaan</small>
+            </article>
+            <article class="kpi">
+              <div class="kpi-top"><span>Security Posture</span><span class="tag ok">HARDENED</span></div>
+              <strong id="kpiBlocked">0</strong>
+              <small id="kpiSecSub">ancaman diblokir · 0 IP banned</small>
+            </article>
+          </div>
+
+          <div class="split-2">
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Distribusi Inventori per Merek</h2>
+                <span class="mono mut">VALUASI READY</span>
+              </div>
+              <div id="brandChart" class="bar-chart"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <h2>Active Defense Matrix</h2>
+                <span class="tag ok">8/8 AKTIF</span>
+              </div>
+              <div class="defense-grid">
+                <div class="def-item"><span class="dot-live"></span><strong>Strict CSP</strong><small>No inline script/eval</small></div>
+                <div class="def-item"><span class="dot-live"></span><strong>Scrypt + Salt</strong><small>Timing-safe hash</small></div>
+                <div class="def-item"><span class="dot-live"></span><strong>CSRF + Origin</strong><small>Double validation</small></div>
+                <div class="def-item"><span class="dot-live"></span><strong>WAF Guard</strong><small>SQLi/XSS/Traversal</small></div>
+                <div class="def-item"><span class="dot-live"></span><strong>Magic-Bytes</strong><small>Anti-webshell upload</small></div>
+                <div class="def-item"><span class="dot-live"></span><strong>Lockout 5x</strong><small>Anti brute-force</small></div>
+                <div class="def-item"><span class="dot-live"></span><strong>Prepared SQL</strong><small>Zero SQL injection</small></div>
+                <div class="def-item"><span class="dot-live"></span><strong>HttpOnly Cookie</strong><small>SameSite=Strict</small></div>
+              </div>
+              <div class="sys-strip mono" id="sysTelemetry">Memuat telemetri server...</div>
+            </article>
+          </div>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Aktivitas Keamanan Terbaru</h2>
+              <button type="button" class="btn ghost sm" data-jump="soc">Lihat Semua Log →</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Waktu</th><th>Aktor</th><th>Event</th><th>Status</th><th>IP</th><th>Detail</th></tr></thead>
+                <tbody id="overviewAuditTbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: PRODUCTS -->
+        <section class="view" id="view-products" hidden>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Manajemen Inventori HP</h2>
+              <div class="toolbar">
+                <input id="prodSearch" type="search" placeholder="Cari unit / merek...">
+                <select id="prodStatusFilter">
+                  <option value="all">Semua Status</option>
+                  <option value="ready">Ready</option>
+                  <option value="sold">Terjual</option>
+                </select>
+                <button type="button" class="btn primary sm" id="openNewProdBtn2">+ Unit Baru</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Unit</th><th>Spek &amp; Kondisi</th><th>Harga</th><th>Status</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="productsTbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: INQUIRIES -->
+        <section class="view" id="view-inquiries" hidden>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Inbox Pesan, Booking &amp; Trade-In</h2>
+              <span class="mono mut">REAL-TIME LEADS</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tanggal</th><th>Pelanggan</th><th>Jenis &amp; Perangkat</th><th>Pesan</th><th>Status</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="inquiriesTbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: SOC & AUDIT -->
+        <section class="view" id="view-soc" hidden>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Rotasi Password Admin</h2>
+              <span class="tag warn">MIN. 10 KARAKTER KUAT</span>
+            </div>
+            <form id="passwordForm" class="form-grid">
+              <label><span>Password Saat Ini</span><input name="currentPassword" type="password" required autocomplete="current-password"></label>
+              <label><span>Password Baru</span><input name="newPassword" type="password" required minlength="10" autocomplete="new-password" placeholder="Huruf besar, kecil, angka &amp; simbol"></label>
+              <div class="full">
+                <div class="alert" id="pwdAlert" hidden></div>
+                <div class="btn-row">
+                  <button class="btn primary" type="submit">Rotasi Password &amp; Sesi</button>
+                  <button class="btn danger" type="button" id="logoutAllBtn">Putus Semua Perangkat</button>
+                </div>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Security Audit Trail (150 Event Terakhir)</h2>
+              <div class="toolbar">
+                <select id="auditFilter">
+                  <option value="all">Semua Status</option>
+                  <option value="ok">OK</option>
+                  <option value="denied">Denied</option>
+                  <option value="blocked">Blocked</option>
+                </select>
+                <button type="button" class="btn ghost sm" id="exportCsvBtn">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Waktu (UTC)</th><th>Aktor</th><th>Aksi</th><th>Status</th><th>IP</th><th>Detail</th></tr></thead>
+                <tbody id="auditTbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: WAF & IP BLOCKLIST -->
+        <section class="view" id="view-waf" hidden>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Live WAF IP Blocklist</h2>
+              <span class="tag err">REAL-TIME ENFORCEMENT</span>
+            </div>
+            <p class="mut">IP yang diblokir akan langsung ditolak (HTTP 403) sebelum menyentuh endpoint aplikasi.</p>
+            <form id="blockIpForm" class="form-grid">
+              <label><span>Alamat IP (IPv4 / IPv6)</span><input name="ip_address" required placeholder="Contoh: 203.0.113.45"></label>
+              <label><span>Alasan Pemblokiran</span><input name="reason" maxlength="160" placeholder="Brute force / Scraping / Spam"></label>
+              <div class="full">
+                <div class="alert" id="wafAlert" hidden></div>
+                <button class="btn danger" type="submit">Blokir IP Sekarang</button>
+              </div>
+            </form>
+            <div class="table-wrap mt-16">
+              <table>
+                <thead><tr><th>IP Address</th><th>Alasan</th><th>Diblokir Oleh</th><th>Waktu</th><th>Aksi</th></tr></thead>
+                <tbody id="blocklistTbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: ACTIVE SESSIONS -->
+        <section class="view" id="view-sessions" hidden>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Manajemen Sesi Aktif</h2>
+              <span class="mono mut">SHA-256 HASHED TOKENS</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Session ID</th><th>IP Address</th><th>Perangkat / User-Agent</th><th>Dibuat</th><th>Kedaluwarsa</th><th>Aksi</th></tr></thead>
+                <tbody id="sessionsTbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section class="view" id="view-settings" hidden>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Konfigurasi Storefront &amp; Kontak</h2>
+              <span class="mono mut">PERSISTED IN SQLITE</span>
+            </div>
+            <form id="settingsForm" class="form-grid">
+              <label><span>Nomor WhatsApp (62...)</span><input name="wa" required pattern="62[0-9]{8,15}"></label>
+              <label><span>Telepon Tampil</span><input name="tel" required></label>
+              <label><span>Instagram (tanpa @)</span><input name="ig" required></label>
+              <label><span>Jam Layanan</span><input name="jam" required></label>
+              <label class="full"><span>Area Layanan / Pengiriman</span><input name="lokasi" required></label>
+              <label><span>Statistik: HP Terjual</span><input name="stat_sold" required></label>
+              <label><span>Statistik: Rating</span><input name="stat_rating" required></label>
+              <label><span>Statistik: Titik QC</span><input name="stat_checks" required></label>
+              <div class="full">
+                <div class="alert" id="settingsAlert" hidden></div>
+                <button class="btn primary" type="submit">Simpan Pengaturan</button>
+              </div>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER DRAWER FOR PRODUCT ADD/EDIT -->
+  <div class="drawer-backdrop" id="prodDrawer" hidden>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="prodFormTitle">Tambah Unit HP Baru</h2>
+        <button type="button" class="btn ghost sm" id="closeDrawerBtn">✕</button>
+      </div>
+      <form id="productForm" class="form-grid">
+        <input type="hidden" name="id" id="prodId">
+        <input type="hidden" name="image_path" id="prodImagePath">
+        <label><span>Nama HP *</span><input name="name" required maxlength="80" placeholder="iPhone 13 Pro"></label>
+        <label><span>Merek *</span><input name="brand" required maxlength="40" placeholder="Apple"></label>
+        <label><span>Spek / Storage</span><input name="spec" maxlength="60" placeholder="6/256GB"></label>
+        <label><span>Kesehatan Baterai</span><input name="battery" maxlength="20" placeholder="90%"></label>
+        <label>
+          <span>Kondisi *</span>
+          <select name="condition_label">
+            <option value="Mulus">Mulus</option>
+            <option value="Normal pemakaian">Normal pemakaian</option>
+            <option value="Ada lecet">Ada lecet</option>
+          </select>
+        </label>
+        <label><span>Garansi</span><input name="warranty" maxlength="60" value="Garansi toko 14 hari"></label>
+        <label><span>Harga Jual (Rp) *</span><input name="price" type="number" required min="100000" max="100000000"></label>
+        <label><span>Harga Coret (opsional)</span><input name="original_price" type="number" min="0" max="100000000"></label>
+        <label class="full"><span>Catatan Kondisi Detail</span><textarea name="condition_notes" rows="3" maxlength="400"></textarea></label>
+        <label class="full">
+          <span>Foto Unit (JPEG / PNG / WebP · Magic-Byte Verified · Maks 3MB)</span>
+          <input id="prodImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+        </label>
+        <div class="checks full">
+          <label class="check"><input type="checkbox" name="featured" id="prodFeatured"> Tandai Unggulan</label>
+          <label class="check"><input type="checkbox" name="sold" id="prodSold"> Status Terjual</label>
+        </div>
+        <div class="full">
+          <div class="alert" id="prodAlert" hidden></div>
+          <div class="btn-row">
+            <button class="btn primary" type="submit" id="prodSubmitBtn">Simpan Unit</button>
+            <button class="btn ghost" type="button" id="cancelEditBtn">Batal</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/admin.js" defer></script>
+</body>
+</html>
