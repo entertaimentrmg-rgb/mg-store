@@ -8,6 +8,7 @@ const {
   sha256,
   parseInteger,
   validateInquiryInput,
+  parseImageList,
   logAudit
 } = require('../security');
 
@@ -28,7 +29,7 @@ function createPublicRouter(db) {
     const products = db
       .prepare(
         `SELECT id, name, brand, spec, battery, condition_label, condition_notes,
-                warranty, price, original_price, sold, featured, image_path, created_at
+                warranty, price, original_price, sold, featured, image_path, images, created_at
          FROM products
          ORDER BY sold ASC, featured DESC, id DESC`
       )
@@ -36,7 +37,8 @@ function createPublicRouter(db) {
       .map((p) => ({
         ...p,
         sold: Boolean(p.sold),
-        featured: Boolean(p.featured)
+        featured: Boolean(p.featured),
+        images: parseImageList(p.images, p.image_path)
       }));
 
     res.set('Cache-Control', 'no-store');

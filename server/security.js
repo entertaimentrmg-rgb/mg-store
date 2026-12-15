@@ -436,6 +436,26 @@ function createWafMiddleware(db) {
   };
 }
 
+const IMG_PATH_RE = /^\/(uploads\/[0-9a-f-]{36}|assets\/catalog\/[a-z0-9-]+)\.(jpg|png|webp)$/i;
+
+function sanitizeImageList(list) {
+  if (!Array.isArray(list)) return [];
+  const clean = list.map((v) => (typeof v === 'string' ? v.trim() : '')).filter((v) => IMG_PATH_RE.test(v));
+  return [...new Set(clean)].slice(0, 10);
+}
+
+function parseImageList(raw, fallback) {
+  let arr = [];
+  try {
+    arr = JSON.parse(raw || '[]');
+  } catch {
+    arr = [];
+  }
+  arr = sanitizeImageList(arr);
+  if (!arr.length && typeof fallback === 'string' && IMG_PATH_RE.test(fallback)) arr = [fallback];
+  return arr;
+}
+
 function isValidIpAddress(ip) {
   if (typeof ip !== 'string') return false;
   const trimmed = ip.trim();
@@ -466,5 +486,7 @@ module.exports = {
   createAuthMiddleware,
   requireCsrf,
   createWafMiddleware,
-  isValidIpAddress
+  isValidIpAddress,
+  sanitizeImageList,
+  parseImageList
 };

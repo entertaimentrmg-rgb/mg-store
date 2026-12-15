@@ -1,0 +1,22 @@
+{
+ "Galaxy A36 5G": [
+  "/assets/catalog/galaxy-a36-5g-1.jpg",
+  "/assets/catalog/galaxy-a36-5g-2.jpg"
+ ],
+ "Galaxy A04s": [
+  "/assets/catalog/galaxy-a04s-1.jpg",
+  "/assets/catalog/galaxy-a04s-2.jpg"
+ ],
+ "Note 10 Pro NFC": [
+  "/assets/catalog/infinix-note-10-pro-nfc-1.jpg",
+  "/assets/catalog/infinix-note-10-pro-nfc-2.jpg",
+  "/assets/catalog/infinix-note-10-pro-nfc-3.jpg",
+  "/assets/catalog/infinix-note-10-pro-nfc-4.jpg",
+  "/assets/catalog/infinix-note-10-pro-nfc-5.jpg"
+ ],
+ "Redmi Note 11 Pro 5G": [
+  "/assets/catalog/redmi-note-11-pro-5g-1.jpg",
+  "/assets/catalog/redmi-note-11-pro-5g-2.jpg",
+  "/assets/catalog/redmi-note-11-pro-5g-3.jpg"
+ ]
+}

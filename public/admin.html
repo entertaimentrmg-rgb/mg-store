@@ -371,7 +371,8 @@
         <label class="full"><span>Catatan Kondisi Detail</span><textarea name="condition_notes" rows="3" maxlength="400"></textarea></label>
         <label class="full">
           <span>Foto Unit (JPEG / PNG / WebP · Magic-Byte Verified · Maks 3MB)</span>
-          <input id="prodImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <input id="prodImageFile" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <input type="hidden" id="prodImages">
         </label>
         <div class="checks full">
           <label class="check"><input type="checkbox" name="featured" id="prodFeatured"> Tandai Unggulan</label>

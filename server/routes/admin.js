@@ -16,7 +16,9 @@ const {
   verifyImageMagicBytes,
   logAudit,
   requireCsrf,
-  isValidIpAddress
+  isValidIpAddress,
+  sanitizeImageList,
+  parseImageList
 } = require('../security');
 
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024; // 3 MB
@@ -112,11 +114,16 @@ function createAdminRouter(db, requireAuth, uploadsDir) {
     const products = db
       .prepare(
         `SELECT id, name, brand, spec, battery, condition_label, condition_notes,
-                warranty, price, original_price, sold, featured, image_path, created_at, updated_at
+                warranty, price, original_price, sold, featured, image_path, images, created_at, updated_at
          FROM products ORDER BY id DESC`
       )
       .all()
-      .map((p) => ({ ...p, sold: Boolean(p.sold), featured: Boolean(p.featured) }));
+      .map((p) => ({
+        ...p,
+        sold: Boolean(p.sold),
+        featured: Boolean(p.featured),
+        images: parseImageList(p.images, p.image_path)
+      }));
 
     res.set('Cache-Control', 'no-store');
     res.json({ products });
@@ -162,6 +169,14 @@ function createAdminRouter(db, requireAuth, uploadsDir) {
       details: `${d.brand} ${d.name} (${d.price})`
     });
 
+    const imgs = sanitizeImageList(req.body?.images);
+    if (imgs.length) {
+      db.prepare('UPDATE products SET images = ?, image_path = ? WHERE id = ?').run(
+        JSON.stringify(imgs),
+        imgs[0],
+        info.lastInsertRowid
+      );
+    }
     const created = db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid);
     return res.status(201).json({
       ok: true,
@@ -223,6 +238,14 @@ function createAdminRouter(db, requireAuth, uploadsDir) {
       status: 'ok'
     });
 
+    if (Array.isArray(req.body?.images)) {
+      const imgs = sanitizeImageList(req.body.images);
+      db.prepare('UPDATE products SET images = ?, image_path = ? WHERE id = ?').run(
+        JSON.stringify(imgs),
+        imgs[0] || '',
+        id
+      );
+    }
     const updated = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
     return res.json({
       ok: true,

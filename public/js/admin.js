@@ -322,6 +322,7 @@
     if (product) {
       $('prodId').value = product.id;
       $('prodImagePath').value = product.image_path || '';
+      $('prodImages').value = JSON.stringify(product.images || []);
       form.elements.name.value = product.name;
       form.elements.brand.value = product.brand;
       form.elements.spec.value = product.spec || '';
@@ -338,6 +339,7 @@
     } else {
       $('prodId').value = '';
       $('prodImagePath').value = '';
+      $('prodImages').value = '[]';
       $('prodFormTitle').textContent = 'Tambah Unit HP Baru';
       $('prodSubmitBtn').textContent = 'Simpan Unit';
     }
@@ -487,14 +489,16 @@
     const btn = $('prodSubmitBtn');
     btn.disabled = true;
     try {
-      let imagePath = $('prodImagePath').value;
+      let images = [];
+      try { images = JSON.parse($('prodImages').value || '[]'); } catch { images = []; }
       const fileInput = $('prodImageFile');
-      if (fileInput.files && fileInput.files[0]) {
+      for (const file of Array.from(fileInput.files || []).slice(0, 8)) {
         const upForm = new FormData();
-        upForm.append('image', fileInput.files[0]);
+        upForm.append('image', file);
         const uploaded = await api('/api/admin/upload', { method: 'POST', body: upForm });
-        imagePath = uploaded.image_path;
+        images.push(uploaded.image_path);
       }
+      const imagePath = images[0] || '';
       const fd = new FormData(form);
       const payload = {
         name: fd.get('name'),
@@ -508,7 +512,8 @@
         condition_notes: fd.get('condition_notes'),
         featured: $('prodFeatured').checked,
         sold: $('prodSold').checked,
-        image_path: imagePath
+        image_path: imagePath,
+        images
       };
       const editId = $('prodId').value;
       if (editId) {

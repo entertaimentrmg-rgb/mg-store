@@ -16,6 +16,8 @@ const DEFAULT_SETTINGS = {
   stat_checks: '20+'
 };
 
+const SEED_GALLERY = require('./gallery.json');
+
 const SEED_PRODUCTS = [
   {
     name: 'Galaxy A36 5G',
@@ -183,6 +185,11 @@ function initDatabase(dbPath) {
     ).run(username, hashPassword(initialPassword));
   }
 
+  // Migration: multi-photo gallery column
+  if (!db.prepare('PRAGMA table_info(products)').all().some((c) => c.name === 'images')) {
+    db.exec("ALTER TABLE products ADD COLUMN images TEXT NOT NULL DEFAULT '[]'");
+  }
+
   // Seed store settings
   const upsertSetting = db.prepare(
     `INSERT OR IGNORE INTO store_settings (key, value) VALUES (?, ?)`
@@ -196,8 +203,8 @@ function initDatabase(dbPath) {
   if (prodCount === 0) {
     const insertProd = db.prepare(`
       INSERT INTO products
-      (name, brand, spec, battery, condition_label, condition_notes, warranty, price, original_price, sold, featured, image_path)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (name, brand, spec, battery, condition_label, condition_notes, warranty, price, original_price, sold, featured, image_path, images)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     for (const p of SEED_PRODUCTS) {
       insertProd.run(
@@ -212,7 +219,8 @@ function initDatabase(dbPath) {
         p.original_price,
         p.sold,
         p.featured,
-        p.image_path || ''
+        (SEED_GALLERY[p.name] || [p.image_path || ''])[0] || '',
+        JSON.stringify(SEED_GALLERY[p.name] || [])
       );
     }
   }

@@ -124,6 +124,35 @@
     return '/assets/studio-android.jpg';
   }
 
+  function productImages(product) {
+    const list = Array.isArray(product.images)
+      ? product.images.filter((src) => /^\/(uploads\/[0-9a-f-]{36}|assets\/catalog\/[a-z0-9-]+)\.(jpg|png|webp)$/i.test(src))
+      : [];
+    return list.length ? list : [resolveProductImage(product)];
+  }
+
+  function galleryMarkup(p) {
+    const imgs = productImages(p);
+    const slides = imgs.map((src, i) =>
+      `<img src="${esc(src)}" alt="${esc(p.name)} foto ${i + 1}" loading="${i ? 'lazy' : 'eager'}" draggable="false">`
+    ).join('');
+    if (imgs.length < 2) return `<div class="gal-track">${slides}</div>`;
+    return `<div class="gal-track" data-gal>${slides}</div>
+      <button type="button" class="gal-nav prev" data-gal-step="-1" aria-label="Foto sebelumnya">&#8249;</button>
+      <button type="button" class="gal-nav next" data-gal-step="1" aria-label="Foto berikutnya">&#8250;</button>
+      <span class="gal-count mono" data-gal-count>1 / ${imgs.length}</span>`;
+  }
+
+  function modalGalleryMarkup(p) {
+    const imgs = productImages(p);
+    const thumbs = imgs.length > 1
+      ? `<div class="mg-thumbs">${imgs.map((src, i) =>
+          `<button type="button" class="mg-thumb${i === 0 ? ' on' : ''}" data-thumb="${esc(src)}" aria-label="Foto ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`
+        ).join('')}</div>`
+      : '';
+    return `<div class="mg-gallery"><div class="mg-main"><img id="mgMainImg" src="${esc(imgs[0])}" alt="${esc(p.name)}"></div>${thumbs}</div>`;
+  }
+
   // Reveal observer
   const io = 'IntersectionObserver' in window
     ? new IntersectionObserver((entries) => {
@@ -298,7 +327,7 @@
       return `
         <article class="prod-card rv">
           <div class="prod-stage">
-            <img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">
+            ${galleryMarkup(p)}
             <div class="stage-top">
               <span class="st-badge ${p.sold ? 'sold' : 'ready'}">${p.sold ? 'TERJUAL' : '● READY · ' + esc(p.condition_label).toUpperCase()}</span>
               ${p.battery ? `<span class="st-badge batt">BH ${esc(p.battery)}</span>` : ''}
@@ -342,7 +371,7 @@
 
     $('modalCard').classList.remove('wide');
     $('modalBody').innerHTML = `
-      <img class="modal-img" src="${esc(img)}" alt="${esc(p.name)}">
+      ${modalGalleryMarkup(p)}
       <span class="eyebrow">${p.sold ? 'UNIT TERJUAL' : 'READY STOCK · ' + esc(p.condition_label).toUpperCase()}</span>
       <h3 id="modalTitle">${esc(p.name)}</h3>
       <div class="price-row">
@@ -558,7 +587,28 @@
   $('compareClear').addEventListener('click', () => { compareIds = []; renderCatalog(); });
   $('compareOpen').addEventListener('click', openCompareModal);
 
+  document.addEventListener('scroll', (e) => {
+    const track = e.target;
+    if (!track || !track.matches || !track.matches('[data-gal]')) return;
+    const idx = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) + 1;
+    const counter = track.parentElement.querySelector('[data-gal-count]');
+    if (counter) counter.textContent = `${idx} / ${track.children.length}`;
+  }, true);
+
   document.addEventListener('click', (e) => {
+    const step = e.target.closest('[data-gal-step]');
+    if (step) {
+      const track = step.parentElement.querySelector('[data-gal]');
+      if (track) track.scrollBy({ left: Number(step.dataset.galStep) * track.clientWidth, behavior: 'smooth' });
+      return;
+    }
+    const thumb = e.target.closest('[data-thumb]');
+    if (thumb) {
+      const main = $('mgMainImg');
+      if (main) main.src = thumb.dataset.thumb;
+      document.querySelectorAll('.mg-thumb').forEach((t) => t.classList.toggle('on', t === thumb));
+      return;
+    }
     const pickSrv = e.target.closest('[data-pick-srv]');
     if (pickSrv) {
       const inp = $('srvDeviceInput');
