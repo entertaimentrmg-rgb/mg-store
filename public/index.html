@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+  <!-- AMBIENT CURSOR SPOTLIGHT CANVAS (100% CSP-SAFE, ZERO INLINE STYLES) -->
+  <canvas class="spotlight-canvas" id="spotlightCanvas" aria-hidden="true"></canvas>
+
   <!-- TOP GOLD SCROLL PROGRESS BAR -->
   <progress class="scroll-progress" id="scrollProgress" value="0" max="100" aria-hidden="true"></progress>
 
@@ -69,28 +72,42 @@
         <p class="hero-lead rv">Kurasi HP bekas lolos 20+ titik QC sekaligus layanan <strong>Service HP Profesional</strong> bergaransi — ganti LCD, baterai, IC, hingga mati total bisa ditunggu.</p>
         <div class="cta-row rv">
           <a class="btn-gold lg" href="#katalog">Jelajahi Katalog ↓</a>
+          <button class="btn-glass lg" type="button" id="heroXrayBtn">⚡ Bedah Mesin 3D</button>
           <a class="btn-glass lg" href="#service">Service HP</a>
-          <a class="btn-glass lg" href="#tukartambah">Trade-In</a>
         </div>
         <div class="hero-metrics rv" id="stats"></div>
       </div>
 
       <div class="hero-visual rv">
-        <div class="hero-frame">
-          <img src="/assets/hero-flagship.jpg" alt="Koleksi Smartphone Flagship MG STORE">
-          <div class="float-card fc-top">
-            <span class="dot-ok"></span>
-            <div>
-              <strong>20/20 QC PASSED</strong>
-              <span>Face ID · True Tone · All Operator</span>
+        <div class="stage3d-card">
+          <span class="hud-corner tl" aria-hidden="true"></span>
+          <span class="hud-corner tr" aria-hidden="true"></span>
+          <span class="hud-corner bl" aria-hidden="true"></span>
+          <span class="hud-corner br" aria-hidden="true"></span>
+
+          <div class="stage3d-top">
+            <span class="hud-tag"><i class="pulse-dot"></i> INTERACTIVE 3D HARDWARE LAB</span>
+            <div class="finish-bar" role="group" aria-label="Pilih warna titanium 3D">
+              <button type="button" class="fin-dot obsidian on" data-3d-finish="obsidian" title="Obsidian Titanium" aria-label="Obsidian Titanium"></button>
+              <button type="button" class="fin-dot gold" data-3d-finish="gold" title="Desert Gold" aria-label="Desert Gold"></button>
+              <button type="button" class="fin-dot titanium" data-3d-finish="titanium" title="Natural Titanium" aria-label="Natural Titanium"></button>
+              <button type="button" class="fin-dot pacific" data-3d-finish="pacific" title="Deep Pacific" aria-label="Deep Pacific"></button>
             </div>
           </div>
-          <div class="float-card fc-bottom">
-            <span class="badge-shield">★</span>
-            <div>
-              <strong>Garansi Toko Resmi</strong>
-              <span>Cek sepuasnya saat COD · Kirim berasuransi</span>
-            </div>
+
+          <div class="stage3d-canvas-wrap">
+            <canvas id="hero3d" aria-label="Model 3D Smartphone Interaktif MG STORE"></canvas>
+          </div>
+
+          <div class="stage3d-controls" role="tablist" aria-label="Mode kamera 3D">
+            <button type="button" class="hud-btn on" data-3d-mode="studio">360° Studio</button>
+            <button type="button" class="hud-btn" data-3d-mode="exploded">⚡ X-Ray Mesin</button>
+            <button type="button" class="hud-btn" data-3d-mode="camera">Optik Kamera</button>
+            <button type="button" class="hud-btn" data-3d-mode="display">OLED &amp; Face ID</button>
+          </div>
+
+          <div class="stage3d-caption mono" id="hudCaption">
+            MODE 360° STUDIO · Geser untuk memutar unit 360° secara real-time
           </div>
         </div>
       </div>
@@ -501,5 +518,6 @@
   </div>
 
   <script src="/js/app.js" defer></script>
+  <script type="module" src="/js/hero3d.js"></script>
 </body>
 </html>

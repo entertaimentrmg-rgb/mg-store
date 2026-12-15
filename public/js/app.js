@@ -631,9 +631,56 @@
     onScroll();
   }
 
+  // Interactive 2D Canvas Cursor Spotlight (100% CSP-safe, zero inline CSS)
+  function initCursorSpotlight() {
+    const cvs = $('spotlightCanvas');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    let w = (cvs.width = window.innerWidth);
+    let h = (cvs.height = window.innerHeight);
+    let tx = w * 0.65;
+    let ty = h * 0.35;
+    let cx = tx;
+    let cy = ty;
+
+    window.addEventListener('resize', () => {
+      w = cvs.width = window.innerWidth;
+      h = cvs.height = window.innerHeight;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      tx = e.clientX;
+      ty = e.clientY;
+    }, { passive: true });
+
+    function drawSpotlight() {
+      cx += (tx - cx) * 0.09;
+      cy += (ty - cy) * 0.09;
+      ctx.clearRect(0, 0, w, h);
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 420);
+      grad.addColorStop(0, isLight ? 'rgba(184, 137, 44, 0.10)' : 'rgba(229, 193, 123, 0.09)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      requestAnimationFrame(drawSpotlight);
+    }
+    requestAnimationFrame(drawSpotlight);
+  }
+
+  const heroXrayBtn = $('heroXrayBtn');
+  if (heroXrayBtn) {
+    heroXrayBtn.addEventListener('click', () => {
+      if (typeof window.mgStoreSet3DMode === 'function') {
+        window.mgStoreSet3DMode('exploded');
+      }
+    });
+  }
+
   initTheme();
   initMobileMenu();
   initScrollChoreography();
+  initCursorSpotlight();
   initServiceForm();
   initTradeForm();
   renderStaticSections();
