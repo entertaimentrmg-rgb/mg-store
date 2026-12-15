@@ -223,9 +223,13 @@ h2 { margin: 0; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.06; letter-s
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px; }
 .prod-card {
   background: var(--surface); border: 1px solid var(--bd); border-radius: 24px; overflow: hidden;
-  display: flex; flex-direction: column; transition: transform .3s ease, box-shadow .3s ease;
+  display: flex; flex-direction: column; transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease, border-color .32s ease;
 }
-.prod-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08); }
+.prod-card:hover { transform: translateY(-5px); border-color: var(--bd-hi); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.1); }
+:root[data-theme="dark"] .prod-card:hover { box-shadow: 0 24px 54px rgba(0, 0, 0, 0.5); }
+
+.bento-card, .tl-step, .tm-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.bento-card:hover, .tl-step:hover, .tm-card:hover { transform: translateY(-2px); border-color: var(--bd-hi); }
 .prod-stage { position: relative; aspect-ratio: 1 / 1; background: #101012; overflow: hidden; }
 .gal-track { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .gal-track::-webkit-scrollbar { display: none; }

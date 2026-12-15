@@ -464,7 +464,7 @@ import * as THREE from './vendor/three.module.js';
     clearcoatRoughness: 0.05
   });
   oledMat.emissiveMap = oledMat.map;
-  oledMat.emissiveIntensity = 0.52;
+  oledMat.emissiveIntensity = 0.88;
   const oledMesh = new THREE.Mesh(oledGeo, oledMat);
   oledMesh.position.z = 0.016;
   screenGroup.add(oledMesh);
@@ -499,13 +499,13 @@ import * as THREE from './vendor/three.module.js';
   // --- 7. INTERACTIVE PRESETS (CAMERA FLY-TO + EXPLODE + FINISHES) ---
   const PRESETS = {
     studio: {
-      rotX: -0.1,
-      rotY: -0.52,
-      camZ: 7.4,
+      rotX: -0.06,
+      rotY: -0.28,
+      camZ: 7.0,
       camX: 0,
-      camY: 0.1,
+      camY: 0.08,
       explode: 0,
-      caption: 'MODE 360° STUDIO · Geser untuk memutar unit 360° secara real-time'
+      caption: 'Geser untuk memutar unit 360° secara real-time'
     },
     exploded: {
       rotX: 0.18,
