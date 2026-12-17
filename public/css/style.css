@@ -74,7 +74,7 @@ body {
   color: var(--tx); text-decoration: none; font-weight: 700; letter-spacing: .04em;
   font-size: 14px; display: flex; align-items: center; gap: 9px;
 }
-.site-nav .logo img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+.site-nav .logo img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--bd-hi); }
 .nav-links { display: flex; align-items: center; gap: 28px; }
 .nav-links a { color: var(--mut); text-decoration: none; font-size: 13px; font-weight: 500; transition: color .2s; }
 .nav-links a:hover, .nav-links a.active { color: var(--tx); }
