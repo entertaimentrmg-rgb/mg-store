@@ -190,6 +190,16 @@ function initDatabase(dbPath) {
     db.exec("ALTER TABLE products ADD COLUMN images TEXT NOT NULL DEFAULT '[]'");
   }
 
+  // Migration: tracking_code & admin_notes on inquiries
+  const inqCols = db.prepare('PRAGMA table_info(inquiries)').all().map((c) => c.name);
+  if (!inqCols.includes('tracking_code')) {
+    db.exec("ALTER TABLE inquiries ADD COLUMN tracking_code TEXT NOT NULL DEFAULT ''");
+  }
+  if (!inqCols.includes('admin_notes')) {
+    db.exec("ALTER TABLE inquiries ADD COLUMN admin_notes TEXT NOT NULL DEFAULT ''");
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_inquiries_track ON inquiries(tracking_code)');
+
   // Seed store settings
   const upsertSetting = db.prepare(
     `INSERT OR IGNORE INTO store_settings (key, value) VALUES (?, ?)`

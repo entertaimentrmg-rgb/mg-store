@@ -88,8 +88,17 @@
   let activeBrand = 'Semua';
   let activeQuick = 'all';
   let compareIds = [];
+  let savedIds = [];
   let swiperInstances = [];
   let activeModalPrice = 0;
+  let lbImages = [];
+  let lbIndex = 0;
+  let lbTitle = '';
+
+  try {
+    const rawSaved = JSON.parse(localStorage.getItem('mg-saved') || '[]');
+    if (Array.isArray(rawSaved)) savedIds = rawSaved.map(Number).filter(Boolean);
+  } catch { savedIds = []; }
 
   const $ = (id) => document.getElementById(id);
 
@@ -288,6 +297,146 @@
     ).join('');
   }
 
+  function updateSavedBadges() {
+    const validCount = savedIds.filter((id) => products.some((p) => p.id === id)).length;
+    const navBadge = $('favNavCount');
+    if (navBadge) {
+      navBadge.textContent = String(validCount);
+      navBadge.hidden = validCount === 0;
+    }
+    const pillCount = $('savedPillCount');
+    if (pillCount) pillCount.textContent = String(validCount);
+  }
+
+  function toggleSavedUnit(id) {
+    const num = Number(id);
+    if (savedIds.includes(num)) {
+      savedIds = savedIds.filter((x) => x !== num);
+      showToast('Dihapus dari daftar tersimpan.');
+    } else {
+      savedIds.push(num);
+      showToast('Unit disimpan ke Wishlist kamu!');
+    }
+    try { localStorage.setItem('mg-saved', JSON.stringify(savedIds)); } catch {}
+    updateSavedBadges();
+    renderCatalog();
+  }
+
+  function openLightbox(imgs, startIndex, title) {
+    if (!Array.isArray(imgs) || !imgs.length) return;
+    lbImages = imgs;
+    lbIndex = Math.max(0, Math.min(imgs.length - 1, Number(startIndex) || 0));
+    lbTitle = title || 'MG STORE';
+    renderLightboxSlide();
+    $('lightboxModal').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function renderLightboxSlide() {
+    $('lbImg').src = lbImages[lbIndex];
+    $('lbCaption').textContent = `${lbTitle}  ·  FOTO ${lbIndex + 1} / ${lbImages.length}`;
+    const multi = lbImages.length > 1;
+    $('lbPrev').hidden = !multi;
+    $('lbNext').hidden = !multi;
+  }
+
+  function stepLightbox(delta) {
+    if (lbImages.length < 2) return;
+    lbIndex = (lbIndex + delta + lbImages.length) % lbImages.length;
+    renderLightboxSlide();
+  }
+
+  function closeLightbox() {
+    $('lightboxModal').hidden = true;
+    if ($('productModal').hidden && $('cmdModal').hidden) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  function openCommandPalette() {
+    $('cmdModal').hidden = false;
+    $('cmdInput').value = '';
+    renderCommandResults('');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => $('cmdInput').focus(), 20);
+  }
+
+  function closeCommandPalette() {
+    $('cmdModal').hidden = true;
+    if ($('productModal').hidden && $('lightboxModal').hidden) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  function renderCommandResults(query) {
+    const q = String(query || '').trim().toLowerCase();
+    const actions = [
+      { kind: 'nav', target: '#katalog', title: 'Jelajahi Katalog Unit Ready', sub: 'Lihat semua unit & foto asli', tag: 'KATALOG' },
+      { kind: 'nav', target: '#hardware-3d', title: 'Buka 3D X-Ray Hardware Inspector', sub: 'Putar 360° & bedah 4 lapisan mesin', tag: '3D LAB' },
+      { kind: 'nav', target: '#service', title: 'Konsultasi & Booking Service HP', sub: 'Diagnosa gratis langsung ke teknisi', tag: 'MG CARE' },
+      { kind: 'nav', target: '#lacak-tiket', title: 'Lacak Tiket Service / Booking', sub: 'Cek status progres dengan kode MG-XXXXXX', tag: 'TRACKER' },
+      { kind: 'nav', target: '#tukartambah', title: 'Simulasi Tukar Tambah (Trade-In)', sub: 'Hitung estimasi nilai HP lamamu', tag: 'TRADE-IN' },
+      { kind: 'theme', target: '', title: 'Ubah Tema (Alabaster Light / Obsidian Dark)', sub: 'Ganti suasana tampilan seketika', tag: 'TEMA' }
+    ];
+
+    const prodItems = products.map((p) => ({
+      kind: 'unit',
+      id: p.id,
+      title: `${p.brand} ${p.name}`,
+      sub: `${p.spec || '-'} · ${p.condition_label} · ${p.sold ? 'Terjual' : 'Ready Stock'}`,
+      tag: formatRp(p.price)
+    }));
+
+    const combined = [...prodItems, ...actions].filter((item) =>
+      !q || `${item.title} ${item.sub} ${item.tag}`.toLowerCase().includes(q)
+    );
+
+    if (!combined.length) {
+      $('cmdResults').innerHTML = '<div class="empty">Tidak ditemukan hasil yang cocok.</div>';
+      return;
+    }
+
+    $('cmdResults').innerHTML = combined.slice(0, 10).map((item) => `
+      <button type="button" class="cmd-item" data-cmd-kind="${esc(item.kind)}" data-cmd-target="${esc(item.id || item.target)}">
+        <div>
+          <strong>${esc(item.title)}</strong>
+          <small>${esc(item.sub)}</small>
+        </div>
+        <span class="cmd-tag mono">${esc(item.tag)}</span>
+      </button>
+    `).join('');
+  }
+
+  function updateJsonLd() {
+    const el = $('storeJsonLd');
+    if (!el) return;
+    const schema = {
+      '@context': 'https://schema.org',
+      '@type': 'MobilePhoneStore',
+      name: 'MG STORE',
+      description: 'Butik jual, beli, tukar tambah HP bekas flagship berkualitas 20+ titik QC dan Service HP profesional bergaransi.',
+      url: window.location.origin + '/',
+      image: window.location.origin + '/assets/logo-mg.jpg',
+      telephone: settings.tel || '+62882003805792',
+      openingHours: 'Mo-Su 00:00-23:59',
+      makesOffer: products.filter((p) => !p.sold).map((p) => ({
+        '@type': 'Offer',
+        priceCurrency: 'IDR',
+        price: p.price,
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/UsedCondition',
+        itemOffered: {
+          '@type': 'Product',
+          name: `${p.brand} ${p.name} (${p.spec || ''})`.trim(),
+          brand: { '@type': 'Brand', name: p.brand },
+          image: window.location.origin + productImages(p)[0],
+          description: p.condition_notes || p.condition_label
+        }
+      }))
+    };
+    el.textContent = JSON.stringify(schema);
+  }
+
   function updateCompareDock() {
     const selected = compareIds.map((id) => products.find((p) => p.id === id)).filter(Boolean);
     const dock = $('compareDock');
@@ -314,6 +463,7 @@
       if (activeQuick === '5g' && !`${p.name} ${p.spec}`.toLowerCase().includes('5g')) return false;
       if (activeQuick === 'under2' && p.price >= 2000000) return false;
       if (activeQuick === 'featured' && !p.featured) return false;
+      if (activeQuick === 'saved' && !savedIds.includes(p.id)) return false;
       if (statusFilter === 'ready' && p.sold) return false;
       if (statusFilter === 'sold' && !p.sold) return false;
       if (priceFilter === 'under2' && p.price >= 2000000) return false;
@@ -340,11 +490,14 @@
       const hasDiscount = p.original_price && p.original_price > p.price;
       const pct = hasDiscount ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
       const inCompare = compareIds.includes(p.id);
+      const isSaved = savedIds.includes(p.id);
 
       return `
         <article class="prod-card">
           <div class="prod-stage">
             ${galleryMarkup(p)}
+            <button type="button" class="fav-card-btn${isSaved ? ' on' : ''}" data-fav="${p.id}" aria-label="Simpan ke wishlist" title="Simpan ke Wishlist"><i data-lucide="heart"></i></button>
+            <button type="button" class="zoom-card-btn" data-zoom="${p.id}" aria-label="Perbesar foto HD" title="Inspeksi Foto Resolusi Penuh"><i data-lucide="maximize-2"></i></button>
             <div class="stage-top">
               <span class="st-badge ${p.sold ? 'sold' : 'ready'}">${p.sold ? 'TERJUAL' : '● READY · ' + esc(p.condition_label).toUpperCase()}</span>
               ${p.battery ? `<span class="st-badge batt">BH ${esc(p.battery)}</span>` : ''}
@@ -375,7 +528,9 @@
 
     renderChips();
     updateCompareDock();
+    updateSavedBadges();
     initCardSwipers();
+    refreshIcons();
   }
 
   function openProductModal(productId) {
@@ -523,9 +678,13 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal mengirim permintaan.');
-        alertBox.textContent = successText || data.message || 'Berhasil dikirim!';
+        const ticketBadge = data.tracking_code ? ` Simpan Kode Tiket Kamu: ${data.tracking_code} (bisa dilacak kapan saja di bawah).` : '';
+        alertBox.textContent = (successText || data.message || 'Berhasil dikirim!') + ticketBadge;
         alertBox.classList.add('ok');
         alertBox.hidden = false;
+        if (data.tracking_code && $('trackerInput')) {
+          $('trackerInput').value = data.tracking_code;
+        }
         form.reset();
       } catch (err) {
         alertBox.textContent = err.message;
@@ -625,6 +784,8 @@
     }
     renderSettings();
     renderCatalog();
+    updateSavedBadges();
+    updateJsonLd();
     // Deep-link support: ?unit=<id> opens that phone's modal automatically
     const unitParam = new URLSearchParams(window.location.search).get('unit');
     if (unitParam && products.some((p) => String(p.id) === unitParam)) {
@@ -642,8 +803,122 @@
   $('srvType').addEventListener('change', updateServiceEstimator);
   $('compareClear').addEventListener('click', () => { compareIds = []; renderCatalog(); });
   $('compareOpen').addEventListener('click', openCompareModal);
+  $('cmdTrigger').addEventListener('click', openCommandPalette);
+  $('cmdClose').addEventListener('click', closeCommandPalette);
+  $('cmdInput').addEventListener('input', (e) => renderCommandResults(e.target.value));
+  $('lbClose').addEventListener('click', closeLightbox);
+  $('lbPrev').addEventListener('click', () => stepLightbox(-1));
+  $('lbNext').addEventListener('click', () => stepLightbox(1));
+  $('favNavBtn').addEventListener('click', () => {
+    activeQuick = 'saved';
+    document.querySelectorAll('[data-quick]').forEach((b) => b.classList.toggle('on', b.dataset.quick === 'saved'));
+    renderCatalog();
+    document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  $('trackerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const box = $('trackerResult');
+    const code = ($('trackerInput').value || '').trim().toUpperCase();
+    const btn = $('trackerBtn');
+    if (!code) return;
+    btn.disabled = true;
+    btn.textContent = 'Melacak...';
+    try {
+      const res = await fetch(`/api/public/track/${encodeURIComponent(code)}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Tiket tidak ditemukan.');
+      const t = data.ticket;
+      const stages = ['new', 'contacted', 'in_progress', 'done'];
+      const currIdx = Math.max(0, stages.indexOf(t.status));
+      const labels = [
+        ['01 · Diterima', 'Tiket masuk ke antrean sistem'],
+        ['02 · Dihubungi', 'Konfirmasi detail & estimasi admin'],
+        ['03 · Dikerjakan', 'Proses pengerjaan / inspeksi QC'],
+        ['04 · Selesai', 'Unit siap diambil / dikirim']
+      ];
+      const typeMap = { service: 'Service HP', trade_in: 'Trade-In', order: 'Booking Unit', contact: 'Konsultasi' };
+      box.innerHTML = `
+        <div class="trk-meta">
+          <div>
+            <span class="trk-code mono">${esc(t.tracking_code)}</span> · <strong>${esc(typeMap[t.type] || t.type)}</strong>
+            <div class="trk-sub mono">${esc(t.customer_masked)} · ${esc(t.device_info)}</div>
+          </div>
+          <span class="pill-mono">${esc(t.created_at)} UTC</span>
+        </div>
+        <div class="trk-steps">
+          ${labels.map(([title, desc], idx) => `
+            <div class="trk-step${idx < currIdx ? ' done' : idx === currIdx ? ' active' : ''}">
+              <strong>${esc(title)}</strong>
+              <span>${esc(desc)}</span>
+            </div>
+          `).join('')}
+        </div>
+        ${t.admin_notes ? `<div class="trk-note"><strong>Catatan Teknisi / Admin:</strong> ${esc(t.admin_notes)}</div>` : ''}
+      `;
+      box.hidden = false;
+    } catch (err) {
+      box.innerHTML = `<div class="form-alert err">${esc(err.message)}</div>`;
+      box.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Lacak Tiket';
+    }
+  });
 
   document.addEventListener('click', (e) => {
+    const cmdBtn = e.target.closest('[data-cmd-kind]');
+    if (cmdBtn) {
+      const kind = cmdBtn.dataset.cmdKind;
+      const target = cmdBtn.dataset.cmdTarget;
+      closeCommandPalette();
+      if (kind === 'unit') {
+        openProductModal(Number(target));
+      } else if (kind === 'theme') {
+        $('themeToggle').click();
+      } else if (kind === 'nav' && target) {
+        const sec = document.querySelector(target);
+        if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+        if (target === '#hardware-3d' && typeof window.mgStoreSet3DMode === 'function') {
+          window.mgStoreSet3DMode('exploded');
+        }
+      }
+      return;
+    }
+    if (e.target === $('cmdModal')) {
+      closeCommandPalette();
+      return;
+    }
+    if (e.target === $('lightboxModal')) {
+      closeLightbox();
+      return;
+    }
+    const favBtn = e.target.closest('[data-fav]');
+    if (favBtn) {
+      toggleSavedUnit(favBtn.dataset.fav);
+      return;
+    }
+    const zoomBtn = e.target.closest('[data-zoom]');
+    if (zoomBtn) {
+      const p = products.find((x) => x.id === Number(zoomBtn.dataset.zoom));
+      if (p) {
+        const card = zoomBtn.closest('.prod-stage');
+        const activeSlide = card?.querySelector('.swiper-slide-active img');
+        const imgs = productImages(p);
+        const idx = activeSlide ? Math.max(0, imgs.findIndex((u) => activeSlide.src.endsWith(u))) : 0;
+        openLightbox(imgs, idx, `${p.brand} ${p.name}`);
+      }
+      return;
+    }
+    const mainModalImg = e.target.closest('#mgMainImg');
+    if (mainModalImg) {
+      const title = $('modalTitle')?.textContent || 'MG STORE';
+      const thumbs = [...document.querySelectorAll('.mg-thumb')].map((b) => b.dataset.thumb);
+      const imgs = thumbs.length ? thumbs : [mainModalImg.getAttribute('src')];
+      const idx = Math.max(0, imgs.indexOf(mainModalImg.getAttribute('src')));
+      openLightbox(imgs, idx, title);
+      return;
+    }
     const quickBtn = e.target.closest('[data-quick]');
     if (quickBtn) {
       activeQuick = quickBtn.dataset.quick;
@@ -708,6 +983,22 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if ($('cmdModal').hidden) openCommandPalette();
+      else closeCommandPalette();
+      return;
+    }
+    if (!$('lightboxModal').hidden) {
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      return;
+    }
+    if (!$('cmdModal').hidden && e.key === 'Escape') {
+      closeCommandPalette();
+      return;
+    }
     if (e.key === 'Escape' && !$('productModal').hidden) closeProductModal();
   });
 

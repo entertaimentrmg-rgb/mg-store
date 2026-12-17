@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MG STORE – HP Bekas Flagship &amp; Service HP Profesional</title>
   <meta name="description" content="MG STORE butik jual, beli, tukar tambah HP bekas flagship berkualitas dan service HP profesional bergaransi. Lolos 20+ titik QC, bisa COD atau kirim seluruh Indonesia.">
+  <meta name="theme-color" content="#09090a">
+  <meta property="og:title" content="MG STORE – Flagship Pre-Owned Smartphones &amp; Repair Lab">
+  <meta property="og:description" content="Kurasi HP bekas lolos 20+ titik QC, foto unit asli apa adanya, tukar tambah transparan, dan Service HP profesional bergaransi.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mg-store-id.netlify.app/">
+  <meta property="og:image" content="https://mg-store-id.netlify.app/assets/hero-flagship.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/assets/logo-mg.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -30,6 +39,15 @@
         <a href="#faq">Bantuan</a>
       </div>
       <div class="nav-actions">
+        <button class="cmd-trigger" id="cmdTrigger" type="button" aria-label="Buka pencarian cepat (Ctrl+K)" title="Pencarian cepat (Ctrl+K)">
+          <i data-lucide="search"></i>
+          <span>Cari</span>
+          <kbd class="mono">⌘K</kbd>
+        </button>
+        <button class="icon-btn fav-nav-btn" id="favNavBtn" type="button" aria-label="Unit tersimpan" title="Wishlist / Unit Tersimpan">
+          <i data-lucide="heart"></i>
+          <span class="fav-badge" id="favNavCount" hidden>0</span>
+        </button>
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Ubah tema" title="Ubah tema Terang/Gelap">
           <i data-lucide="moon"></i>
         </button>
@@ -139,6 +157,7 @@
         <button type="button" class="b-pill" data-quick="5g">Khusus 5G</button>
         <button type="button" class="b-pill" data-quick="under2">Di bawah Rp2 Juta</button>
         <button type="button" class="b-pill" data-quick="featured">Pilihan Unggulan</button>
+        <button type="button" class="b-pill" data-quick="saved" id="savedFilterPill">Tersimpan (<span id="savedPillCount">0</span>)</button>
       </div>
       <div class="catalog-grid" id="grid" aria-live="polite">
         <div class="empty">Memuat inventori MG STORE...</div>
@@ -251,6 +270,21 @@
             <a class="btn-glass full-w" id="srvWa" href="#kontak" target="_blank" rel="noopener noreferrer">Chat Admin Langsung via WhatsApp</a>
           </div>
         </form>
+      </div>
+
+      <!-- LIVE SERVICE & ORDER TICKET TRACKER -->
+      <div class="tracker-card" id="lacak-tiket">
+        <div class="tracker-head">
+          <div>
+            <span class="eyebrow">LIVE REPAIR &amp; ORDER TRACKER</span>
+            <h3>Lacak status service atau booking unitmu.</h3>
+          </div>
+          <form class="tracker-form" id="trackerForm" novalidate>
+            <input id="trackerInput" name="code" type="text" maxlength="12" placeholder="Masukkan kode tiket (mis. MG-8K4P2X)" required autocomplete="off">
+            <button class="btn-primary" type="submit" id="trackerBtn">Lacak Tiket</button>
+          </form>
+        </div>
+        <div class="tracker-result" id="trackerResult" hidden></div>
       </div>
     </div>
   </section>
@@ -425,6 +459,42 @@
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
+
+  <!-- COMMAND PALETTE (CTRL+K / CMD+K) -->
+  <div class="cmd-backdrop" id="cmdModal" hidden role="dialog" aria-modal="true" aria-label="Pencarian Cepat MG STORE">
+    <div class="cmd-box">
+      <div class="cmd-input-row">
+        <i data-lucide="search"></i>
+        <input id="cmdInput" type="search" placeholder="Ketik nama HP, layanan service, atau perintah cepat..." autocomplete="off">
+        <button type="button" class="cmd-esc mono" id="cmdClose">ESC</button>
+      </div>
+      <div class="cmd-results" id="cmdResults"></div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN HD PHOTO LIGHTBOX -->
+  <div class="lb-backdrop" id="lightboxModal" hidden role="dialog" aria-modal="true" aria-label="Inspeksi Foto Resolusi Penuh">
+    <button class="lb-close" id="lbClose" type="button" aria-label="Tutup foto">&times;</button>
+    <button class="lb-nav prev" id="lbPrev" type="button" aria-label="Foto sebelumnya">&#8249;</button>
+    <figure class="lb-stage">
+      <img id="lbImg" src="" alt="Foto detail unit MG STORE">
+      <figcaption class="lb-caption mono" id="lbCaption"></figcaption>
+    </figure>
+    <button class="lb-nav next" id="lbNext" type="button" aria-label="Foto berikutnya">&#8250;</button>
+  </div>
+
+  <!-- DYNAMIC JSON-LD STRUCTURED DATA FOR RICH SEARCH -->
+  <script type="application/ld+json" id="storeJsonLd">
+    {
+      "@context": "https://schema.org",
+      "@type": "MobilePhoneStore",
+      "name": "MG STORE",
+      "description": "Butik jual, beli, tukar tambah HP bekas flagship berkualitas 20+ titik QC dan Service HP profesional bergaransi.",
+      "url": "https://mg-store-id.netlify.app/",
+      "image": "https://mg-store-id.netlify.app/assets/logo-mg.jpg",
+      "priceRange": "Rp1.000.000 - Rp15.000.000"
+    }
+  </script>
 
   <script src="/js/vendor/gsap.min.js" defer></script>
   <script src="/js/vendor/ScrollTrigger.min.js" defer></script>

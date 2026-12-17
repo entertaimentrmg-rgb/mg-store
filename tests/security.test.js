@@ -247,6 +247,16 @@ async function runTests() {
         })
       });
       assert.equal(okRes.status, 201);
+      const okJson = await okRes.json();
+      assert.match(okJson.tracking_code, /^MG-[A-Z0-9]{6}$/);
+
+      // Public ticket tracker masks PII (hides customer_wa, masks customer_name)
+      const trk = await fetch(`${baseUrl}/api/public/track/${okJson.tracking_code}`);
+      assert.equal(trk.status, 200);
+      const trkJson = await trk.json();
+      assert.equal(trkJson.ticket.tracking_code, okJson.tracking_code);
+      assert.equal(trkJson.ticket.customer_wa, undefined);
+      assert.ok(trkJson.ticket.customer_masked.includes('*'));
     });
 
     await test('13. Real-time WAF blocks XSS, SQLi & Path Traversal URL probes (403)', async () => {

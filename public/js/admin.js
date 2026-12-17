@@ -218,22 +218,25 @@
     }
     tbody.innerHTML = inquiries.map((inq) => {
       const waDigits = String(inq.customer_wa || '').replace(/[^0-9]/g, '').replace(/^0/, '62');
-      const replyUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Halo ${inq.customer_name}, kami dari MG STORE menindaklanjuti permintaan kamu.`)}`;
+      const codeInfo = inq.tracking_code ? ` (Tiket ${inq.tracking_code})` : '';
+      const replyUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Halo ${inq.customer_name}, kami dari MG STORE menindaklanjuti permintaan kamu${codeInfo}.`)}`;
       return `
         <tr>
-          <td class="mono">${esc(inq.created_at)}</td>
+          <td class="mono">${esc(inq.created_at)}<div class="tag gold">${esc(inq.tracking_code || '-')}</div></td>
           <td><strong>${esc(inq.customer_name)}</strong><div class="mut mono">${esc(inq.customer_wa)}</div></td>
           <td><span class="tag warn">${esc(inq.type)}</span><div class="mut">${esc(inq.device_info || inq.product_name || '-')}</div></td>
-          <td>${esc(inq.message)}</td>
+          <td>${esc(inq.message)}${inq.admin_notes ? `<div class="mut">Catatan: ${esc(inq.admin_notes)}</div>` : ''}</td>
           <td>
             <select data-inq-status="${inq.id}">
               <option value="new"${inq.status === 'new' ? ' selected' : ''}>Baru</option>
               <option value="contacted"${inq.status === 'contacted' ? ' selected' : ''}>Dihubungi</option>
+              <option value="in_progress"${inq.status === 'in_progress' ? ' selected' : ''}>Dikerjakan</option>
               <option value="done"${inq.status === 'done' ? ' selected' : ''}>Selesai</option>
             </select>
           </td>
           <td>
             <div class="row-acts">
+              <button type="button" class="btn ghost sm" data-note-inq="${inq.id}" data-curr-status="${esc(inq.status)}" data-curr-note="${esc(inq.admin_notes || '')}">Catatan</button>
               <a class="btn ghost sm" href="${replyUrl}" target="_blank" rel="noopener noreferrer">Balas WA</a>
               <button type="button" class="btn danger sm" data-del-inq="${inq.id}">Hapus</button>
             </div>
@@ -449,6 +452,17 @@
       if (!confirm('Hapus unit HP ini dari katalog?')) return;
       await api(`/api/admin/products/${delBtn.dataset.del}`, { method: 'DELETE' });
       await Promise.all([loadAnalytics(), loadProducts(), loadAuditLogs()]);
+      return;
+    }
+    const noteBtn = e.target.closest('[data-note-inq]');
+    if (noteBtn) {
+      const nextNote = prompt('Catatan progres teknisi/admin (tampil saat pelanggan cek tiket):', noteBtn.dataset.currNote || '');
+      if (nextNote === null) return;
+      await api(`/api/admin/inquiries/${noteBtn.dataset.noteInq}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: noteBtn.dataset.currStatus || 'in_progress', admin_notes: nextNote })
+      });
+      await Promise.all([loadInquiries(), loadAuditLogs()]);
       return;
     }
     const delInq = e.target.closest('[data-del-inq]');

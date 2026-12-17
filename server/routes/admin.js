@@ -282,8 +282,8 @@ function createAdminRouter(db, requireAuth, uploadsDir) {
   router.get('/inquiries', (req, res) => {
     const inquiries = db
       .prepare(
-        `SELECT i.id, i.type, i.customer_name, i.customer_wa, i.product_id,
-                p.name AS product_name, i.device_info, i.message, i.status, i.created_at
+        `SELECT i.id, i.tracking_code, i.type, i.customer_name, i.customer_wa, i.product_id,
+                p.name AS product_name, i.device_info, i.message, i.status, i.admin_notes, i.created_at
          FROM inquiries i
          LEFT JOIN products p ON p.id = i.product_id
          ORDER BY i.id DESC
@@ -304,8 +304,12 @@ function createAdminRouter(db, requireAuth, uploadsDir) {
     if (!ALLOWED_INQUIRY_STATUS.has(status)) {
       return res.status(400).json({ error: 'Status tidak valid.' });
     }
+    const hasNotes = typeof req.body?.admin_notes === 'string';
+    const notes = hasNotes ? sanitizeText(req.body.admin_notes, 240) : null;
 
-    const resInfo = db.prepare('UPDATE inquiries SET status = ? WHERE id = ?').run(status, id);
+    const resInfo = hasNotes
+      ? db.prepare('UPDATE inquiries SET status = ?, admin_notes = ? WHERE id = ?').run(status, notes, id)
+      : db.prepare('UPDATE inquiries SET status = ? WHERE id = ?').run(status, id);
     if (resInfo.changes === 0) return res.status(404).json({ error: 'Data tidak ditemukan.' });
 
     logAudit(db, {

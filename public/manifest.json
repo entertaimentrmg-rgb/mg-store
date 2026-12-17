@@ -1,0 +1,17 @@
+{
+  "name": "MG STORE – Flagship Smartphones & Repair Lab",
+  "short_name": "MG STORE",
+  "description": "Butik HP bekas flagship terkurasi 20+ titik QC & Service HP profesional bergaransi.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090a",
+  "theme_color": "#09090a",
+  "icons": [
+    {
+      "src": "/assets/logo-mg.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

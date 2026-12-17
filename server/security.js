@@ -6,7 +6,7 @@ const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const KEY_LEN = 64;
 const ALLOWED_CONDITIONS = new Set(['Mulus', 'Normal pemakaian', 'Ada lecet']);
 const ALLOWED_INQUIRY_TYPES = new Set(['order', 'trade_in', 'service', 'contact']);
-const ALLOWED_INQUIRY_STATUS = new Set(['new', 'contacted', 'done']);
+const ALLOWED_INQUIRY_STATUS = new Set(['new', 'contacted', 'in_progress', 'done']);
 const ALLOWED_SETTING_KEYS = new Set([
   'wa',
   'tel',
