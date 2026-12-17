@@ -86,8 +86,10 @@
 
   let products = [];
   let activeBrand = 'Semua';
+  let activeQuick = 'all';
   let compareIds = [];
   let swiperInstances = [];
+  let activeModalPrice = 0;
 
   const $ = (id) => document.getElementById(id);
 
@@ -309,6 +311,9 @@
 
     const list = products.filter((p) => {
       if (activeBrand !== 'Semua' && p.brand !== activeBrand) return false;
+      if (activeQuick === '5g' && !`${p.name} ${p.spec}`.toLowerCase().includes('5g')) return false;
+      if (activeQuick === 'under2' && p.price >= 2000000) return false;
+      if (activeQuick === 'featured' && !p.featured) return false;
       if (statusFilter === 'ready' && p.sold) return false;
       if (statusFilter === 'sold' && !p.sold) return false;
       if (priceFilter === 'under2' && p.price >= 2000000) return false;
@@ -379,6 +384,7 @@
 
     const msg = `Halo MG STORE, saya tertarik dengan ${p.name} (${p.spec || '-'}) seharga ${formatRp(p.price)}. Boleh minta video detail unitnya?`;
     const hasDiscount = p.original_price && p.original_price > p.price;
+    activeModalPrice = p.price;
 
     $('modalCard').classList.remove('wide');
     $('modalBody').innerHTML = `
@@ -387,7 +393,7 @@
       <h3 id="modalTitle">${esc(p.name)}</h3>
       <div class="price-row">
         <span class="price-now">${formatRp(p.price)}</span>
-        ${hasDiscount ? `<span class="price-old">${formatRp(p.original_price)}</span>` : ''}
+        ${hasDiscount ? `<span class="price-old">${formatRp(p.original_price)}</span>` : (!p.sold ? '<span class="nego-pill">BISA NEGO</span>' : '')}
       </div>
       <div class="modal-specs">
         <div><span>Merek</span><strong>${esc(p.brand)}</strong></div>
@@ -399,7 +405,21 @@
         <strong>Catatan Kondisi:</strong><br>
         ${esc(p.condition_notes || 'Unit sudah lolos inspeksi 20+ titik fungsi dan siap pakai.')}
       </div>
-      <a class="btn-primary full-w${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Unit Sudah Terjual' : 'Pesan & Minta Video via WhatsApp'}</a>
+      ${!p.sold ? `
+      <div class="calc-box">
+        <div class="calc-head"><span>Simulasi Pembayaran / Cicilan</span><span>Estimasi 0%</span></div>
+        <div class="calc-pills" role="group" aria-label="Pilih tenor">
+          <button type="button" class="calc-pill on" data-tenor="1">Cash/COD</button>
+          <button type="button" class="calc-pill" data-tenor="3">3 Bln</button>
+          <button type="button" class="calc-pill" data-tenor="6">6 Bln</button>
+          <button type="button" class="calc-pill" data-tenor="12">12 Bln</button>
+        </div>
+        <div class="calc-res"><span id="calcLabel">Bayar Penuh / COD</span><strong id="calcAmount">${formatRp(p.price)}</strong></div>
+      </div>` : ''}
+      <div class="modal-cta-row">
+        <a class="btn-primary full-w${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Unit Sudah Terjual' : 'Pesan & Nego via WhatsApp'}</a>
+        <button type="button" class="btn-glass" data-share-unit="${p.id}" title="Salin link produk">Salin Link</button>
+      </div>
     `;
 
     $('productModal').hidden = false;
@@ -547,8 +567,33 @@
       requestAnimationFrame(raf);
     }
 
-    // GSAP hero entrance choreography
+    // GSAP hero entrance + ScrollTrigger parallax & section reveals
     if (window.gsap) {
+      if (window.ScrollTrigger) {
+        window.gsap.registerPlugin(window.ScrollTrigger);
+        window.gsap.to('.hero-bg-media img', {
+          yPercent: 14,
+          scale: 1.12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.hero-keynote',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true
+          }
+        });
+        document.querySelectorAll('.sec, .sec-pro').forEach((sec) => {
+          window.gsap.from(sec.querySelectorAll('h2, .srv-card, .bento-card, .tm-card'), {
+            y: 22,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: sec, start: 'top 84%', once: true }
+          });
+        });
+      }
       window.gsap.from('.gsap-hero', {
         y: 26,
         opacity: 0,
@@ -558,6 +603,14 @@
         clearProps: 'transform,opacity'
       });
     }
+  }
+
+  function showToast(text) {
+    const el = document.createElement('div');
+    el.className = 'toast-msg';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2400);
   }
 
   async function loadStoreData() {
@@ -572,6 +625,11 @@
     }
     renderSettings();
     renderCatalog();
+    // Deep-link support: ?unit=<id> opens that phone's modal automatically
+    const unitParam = new URLSearchParams(window.location.search).get('unit');
+    if (unitParam && products.some((p) => String(p.id) === unitParam)) {
+      openProductModal(Number(unitParam));
+    }
   }
 
   $('q').addEventListener('input', renderCatalog);
@@ -586,6 +644,31 @@
   $('compareOpen').addEventListener('click', openCompareModal);
 
   document.addEventListener('click', (e) => {
+    const quickBtn = e.target.closest('[data-quick]');
+    if (quickBtn) {
+      activeQuick = quickBtn.dataset.quick;
+      document.querySelectorAll('[data-quick]').forEach((b) => b.classList.toggle('on', b === quickBtn));
+      renderCatalog();
+      return;
+    }
+    const tenorBtn = e.target.closest('[data-tenor]');
+    if (tenorBtn) {
+      const m = Number(tenorBtn.dataset.tenor) || 1;
+      document.querySelectorAll('[data-tenor]').forEach((b) => b.classList.toggle('on', b === tenorBtn));
+      const lbl = $('calcLabel');
+      const amt = $('calcAmount');
+      if (lbl && amt) {
+        lbl.textContent = m === 1 ? 'Bayar Penuh / COD' : `Cicilan ${m}× per bulan`;
+        amt.textContent = m === 1 ? formatRp(activeModalPrice) : `${formatRp(Math.round(activeModalPrice / m))}/bln`;
+      }
+      return;
+    }
+    const shareBtn = e.target.closest('[data-share-unit]');
+    if (shareBtn) {
+      const shareUrl = `${window.location.origin}/?unit=${shareBtn.dataset.shareUnit}`;
+      navigator.clipboard?.writeText(shareUrl).then(() => showToast('Link produk disalin! Siap ditempel ke WA/IG/TikTok.')).catch(() => showToast(shareUrl));
+      return;
+    }
     const thumb = e.target.closest('[data-thumb]');
     if (thumb) {
       const main = $('mgMainImg');
