@@ -57,18 +57,22 @@ import * as THREE from './vendor/three.module.js';
   scene.environment = buildStudioEnv();
 
   // Studio Lights
-  const ambient = new THREE.AmbientLight(0xfff4dc, 0.45);
+  const ambient = new THREE.AmbientLight(0xffffff, 0.95);
   scene.add(ambient);
 
-  const keyLight = new THREE.DirectionalLight(0xfff5e0, 2.4);
-  keyLight.position.set(4.5, 5.5, 5.0);
+  const keyLight = new THREE.DirectionalLight(0xfff8eb, 2.8);
+  keyLight.position.set(3.8, 5.0, 6.2);
   scene.add(keyLight);
 
-  const rimGold = new THREE.SpotLight(0xf3c969, 18, 20, Math.PI / 4, 0.5, 1.2);
+  const fillLight = new THREE.DirectionalLight(0xdbeafe, 1.35);
+  fillLight.position.set(-4.2, 2.0, 4.5);
+  scene.add(fillLight);
+
+  const rimGold = new THREE.SpotLight(0xf3c969, 22, 22, Math.PI / 4, 0.5, 1.1);
   rimGold.position.set(-4.5, 3.2, -3.5);
   scene.add(rimGold);
 
-  const rimCool = new THREE.PointLight(0x93c5fd, 4.5, 14);
+  const rimCool = new THREE.PointLight(0x93c5fd, 6.0, 16);
   rimCool.position.set(3.8, -2.5, -3.0);
   scene.add(rimCool);
 
@@ -247,17 +251,17 @@ import * as THREE from './vendor/three.module.js';
 
   // Shared Finish Materials (morphable!)
   const titaniumMat = new THREE.MeshStandardMaterial({
-    color: 0x22201e,
-    metalness: 0.92,
-    roughness: 0.24
+    color: 0x6e6c67,
+    metalness: 0.88,
+    roughness: 0.22
   });
 
   const backGlassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x141312,
-    metalness: 0.25,
-    roughness: 0.38,
-    clearcoat: 0.45,
-    clearcoatRoughness: 0.25
+    color: 0x2a292b,
+    metalness: 0.22,
+    roughness: 0.34,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.2
   });
 
   const goldAccentMat = new THREE.MeshStandardMaterial({
@@ -451,22 +455,16 @@ import * as THREE from './vendor/three.module.js';
     bezelGeo,
     new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.15, metalness: 0.2 })
   );
+  bezelMesh.position.z = 0.126;
   screenGroup.add(bezelMesh);
 
   const oledGeo = new THREE.PlaneGeometry(W - 0.18, H - 0.18);
-  const oledMat = new THREE.MeshPhysicalMaterial({
-    map: createOledScreenTexture(),
-    emissive: new THREE.Color(0xffffff),
-    emissiveMap: null,
-    roughness: 0.07,
-    metalness: 0.05,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.05
+  const oledTex = createOledScreenTexture();
+  const oledMat = new THREE.MeshBasicMaterial({
+    map: oledTex
   });
-  oledMat.emissiveMap = oledMat.map;
-  oledMat.emissiveIntensity = 0.88;
   const oledMesh = new THREE.Mesh(oledGeo, oledMat);
-  oledMesh.position.z = 0.016;
+  oledMesh.position.z = 0.142;
   screenGroup.add(oledMesh);
 
   // --- 6. AMBIENT GOLDEN PARTICLES & PEDESTAL RING ---
@@ -517,30 +515,30 @@ import * as THREE from './vendor/three.module.js';
       caption: 'MODE X-RAY EXPLODED · 4 Lapisan Hardware: OLED · Logic IC · Baterai · Titanium Chassis'
     },
     camera: {
-      rotX: 0.14,
-      rotY: Math.PI - 0.38,
-      camZ: 5.5,
-      camX: -0.25,
-      camY: 0.85,
+      rotX: 0.1,
+      rotY: Math.PI - 0.36,
+      camZ: 7.5,
+      camX: -0.15,
+      camY: 0.3,
       explode: 0,
       caption: 'INSPEKSI OPTIK · Lensa Utama, Ultrawide, OIS & Sensor LiDAR Lulus Uji 100%'
     },
     display: {
-      rotX: -0.04,
-      rotY: 0.18,
-      camZ: 6.2,
+      rotX: -0.02,
+      rotY: 0.1,
+      camZ: 7.6,
       camX: 0,
-      camY: 0.12,
+      camY: 0,
       explode: 0,
       caption: 'INSPEKSI LAYAR & BIOMETRIK · True Tone, Multi-Touch & Face ID Responsif'
     }
   };
 
   const FINISHES = {
-    obsidian: { frame: 0x22201e, glass: 0x141312, accent: 0xe5c17b },
+    obsidian: { frame: 0x6e6c67, glass: 0x2a292b, accent: 0xe5c17b },
     gold: { frame: 0xc5a267, glass: 0x2b2215, accent: 0xf7df9c },
-    titanium: { frame: 0x8e8b84, glass: 0x2b2b2d, accent: 0xe5e0d5 },
-    pacific: { frame: 0x223447, glass: 0x131d29, accent: 0x93c5fd }
+    titanium: { frame: 0xa6a39c, glass: 0x353538, accent: 0xf3f0ea },
+    pacific: { frame: 0x314a63, glass: 0x182534, accent: 0x93c5fd }
   };
 
   let targetRotX = PRESETS.studio.rotX;
