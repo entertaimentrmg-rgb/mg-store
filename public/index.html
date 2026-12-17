@@ -4,142 +4,106 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MG STORE – HP Bekas Flagship &amp; Service HP Profesional</title>
-  <meta name="description" content="MG STORE butik jual, beli, tukar tambah HP bekas flagship berkualitas dan service HP profesional bergaransi. Lolos 20+ titik QC, bisa ditunggu, COD atau kirim seluruh Indonesia.">
-  <meta property="og:title" content="MG STORE – HP Bekas. Standar Flagship.">
-  <meta property="og:description" content="Dipilih satu per satu, dicek 20+ titik, bergaransi, dan dijual dengan harga jujur.">
-  <meta property="og:type" content="website">
+  <meta name="description" content="MG STORE butik jual, beli, tukar tambah HP bekas flagship berkualitas dan service HP profesional bergaransi. Lolos 20+ titik QC, bisa COD atau kirim seluruh Indonesia.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="/assets/logo.webp">
+  <link rel="stylesheet" href="/css/vendor/swiper-bundle.min.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-  <!-- AMBIENT CURSOR SPOTLIGHT CANVAS (100% CSP-SAFE, ZERO INLINE STYLES) -->
-  <canvas class="spotlight-canvas" id="spotlightCanvas" aria-hidden="true"></canvas>
-
-  <!-- TOP GOLD SCROLL PROGRESS BAR -->
   <progress class="scroll-progress" id="scrollProgress" value="0" max="100" aria-hidden="true"></progress>
 
-  <!-- FULL-WIDTH APPLE-STYLE FROSTED NAVBAR -->
+  <!-- APPLE-STYLE FROSTED NAVBAR -->
   <div class="nav-shell">
     <nav class="site-nav" aria-label="Navigasi utama">
       <a class="logo" href="#top">
-        <img src="/assets/logo.webp" alt="MG STORE" width="28" height="28">
+        <img src="/assets/logo.webp" alt="MG STORE" width="26" height="26">
         <span>MG STORE</span>
       </a>
       <div class="nav-links" id="navLinks">
         <a href="#katalog">Katalog</a>
-        <a href="#service">Service</a>
-        <a href="#qc-lab">20-Point QC</a>
+        <a href="#hardware-3d">Inspeksi 3D</a>
+        <a href="#service">Service HP</a>
         <a href="#tukartambah">Trade-In</a>
         <a href="#faq">Bantuan</a>
       </div>
       <div class="nav-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Ubah tema" title="Ubah tema">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Ubah tema" title="Ubah tema Terang/Gelap">
+          <i data-lucide="moon"></i>
         </button>
-        <a class="btn-gold sm" id="navWa" href="#kontak" target="_blank" rel="noopener noreferrer">Hubungi Kami</a>
+        <a class="btn-primary sm" id="navWa" href="#kontak" target="_blank" rel="noopener noreferrer">Hubungi Kami</a>
         <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <i data-lucide="menu"></i>
         </button>
       </div>
     </nav>
     <div class="mobile-menu" id="mobileMenu" hidden>
       <a href="#katalog">Katalog Unit</a>
-      <a href="#service">Service HP</a>
-      <a href="#qc-lab">20-Point QC</a>
+      <a href="#hardware-3d">Inspeksi 3D &amp; QC</a>
+      <a href="#service">Service HP Profesional</a>
       <a href="#tukartambah">Tukar Tambah</a>
       <a href="#faq">Bantuan</a>
       <a href="#kontak">Kontak</a>
     </div>
   </div>
 
-  <!-- APPLE / SAMSUNG EDITORIAL HERO -->
-  <header class="hero" id="top">
-    <div class="in hero-split">
-      <div class="hero-copy">
-        <div class="hero-pills rv">
-          <span class="pill-mono">BUY · SELL · TRADE · SERVICE</span>
-          <span class="pill-live"><i class="pulse-dot"></i><span id="liveStockPill">Memuat stok...</span></span>
-        </div>
-        <h1 class="rv">HP bekas.<br><span class="accent-gradient">Standar baru.</span></h1>
-        <p class="hero-lead rv">Dikurasi satu per satu dengan 20+ titik uji hardware, dilengkapi layanan Service HP bergaransi resmi toko.</p>
-        <div class="cta-row rv">
-          <a class="btn-gold lg" href="#katalog">Lihat Katalog</a>
-          <button class="btn-glass lg" type="button" id="heroXrayBtn">Inspeksi 3D</button>
-          <a class="btn-link lg" href="#service">Service HP ›</a>
-        </div>
-        <div class="hero-metrics rv" id="stats"></div>
+  <!-- FULL-BLEED APPLE KEYNOTE HERO -->
+  <header class="hero-keynote" id="top">
+    <div class="hero-bg-media" aria-hidden="true">
+      <img src="/assets/hero-flagship.jpg" alt="">
+      <div class="hero-scrim"></div>
+    </div>
+    <div class="in hero-keynote-inner">
+      <div class="hero-eyebrow gsap-hero">
+        <span class="live-dot"></span>
+        <span id="liveStockPill">Memuat stok...</span>
       </div>
-
-      <div class="hero-visual rv">
-        <div class="stage3d-card">
-          <div class="stage3d-top">
-            <span class="hud-tag">3D HARDWARE INSPECTION</span>
-            <div class="finish-bar" role="group" aria-label="Pilih warna titanium 3D">
-              <button type="button" class="fin-dot obsidian on" data-3d-finish="obsidian" title="Obsidian" aria-label="Obsidian"></button>
-              <button type="button" class="fin-dot gold" data-3d-finish="gold" title="Desert Gold" aria-label="Desert Gold"></button>
-              <button type="button" class="fin-dot titanium" data-3d-finish="titanium" title="Natural Titanium" aria-label="Natural Titanium"></button>
-              <button type="button" class="fin-dot pacific" data-3d-finish="pacific" title="Deep Blue" aria-label="Deep Blue"></button>
-            </div>
-          </div>
-
-          <div class="stage3d-canvas-wrap">
-            <canvas id="hero3d" aria-label="Model 3D Smartphone Interaktif MG STORE"></canvas>
-          </div>
-
-          <div class="stage3d-controls" role="tablist" aria-label="Mode kamera 3D">
-            <button type="button" class="hud-btn on" data-3d-mode="studio">360° View</button>
-            <button type="button" class="hud-btn" data-3d-mode="exploded">X-Ray Mesin</button>
-            <button type="button" class="hud-btn" data-3d-mode="camera">Kamera</button>
-            <button type="button" class="hud-btn" data-3d-mode="display">Layar</button>
-          </div>
-
-          <div class="stage3d-caption" id="hudCaption">
-            Geser untuk memutar unit 360° secara real-time
-          </div>
-        </div>
+      <h1 class="gsap-hero">HP Bekas.<br><span class="hero-accent">Standar Flagship.</span></h1>
+      <p class="hero-sub gsap-hero">Dikurasi ketat melewati 20+ titik uji hardware, foto unit apa adanya, dan layanan Service HP bergaransi resmi toko.</p>
+      <div class="hero-cta gsap-hero">
+        <a class="btn-primary lg" href="#katalog">Jelajahi Katalog</a>
+        <a class="btn-ghost-light lg" href="#service">Konsultasi Service ›</a>
       </div>
+      <div class="hero-stats-bar gsap-hero" id="stats"></div>
     </div>
   </header>
 
-  <!-- LUXURY MARQUEE STRIP -->
+  <!-- BRAND & TRUST MARQUEE -->
   <div class="marquee-wrap" aria-hidden="true">
     <div class="marquee-track">
-      <span>APPLE IPHONE</span><i>◆</i>
-      <span>SAMSUNG GALAXY</span><i>◆</i>
-      <span>XIAOMI PRO</span><i>◆</i>
-      <span>OPPO RENO</span><i>◆</i>
-      <span>20+ POINT QC VERIFIED</span><i>◆</i>
-      <span>SERVICE HP PROFESIONAL BERGARANSI</span><i>◆</i>
-      <span>GARANSI TOKO</span><i>◆</i>
-      <span>COD &amp; PENGIRIMAN SELURUH INDONESIA</span><i>◆</i>
-      <span>APPLE IPHONE</span><i>◆</i>
-      <span>SAMSUNG GALAXY</span><i>◆</i>
-      <span>XIAOMI PRO</span><i>◆</i>
-      <span>OPPO RENO</span><i>◆</i>
-      <span>20+ POINT QC VERIFIED</span><i>◆</i>
-      <span>SERVICE HP PROFESIONAL BERGARANSI</span><i>◆</i>
-      <span>GARANSI TOKO</span><i>◆</i>
-      <span>COD &amp; PENGIRIMAN SELURUH INDONESIA</span><i>◆</i>
+      <span>SAMSUNG GALAXY</span><i>•</i>
+      <span>XIAOMI PRO</span><i>•</i>
+      <span>INFINIX NFC</span><i>•</i>
+      <span>APPLE IPHONE</span><i>•</i>
+      <span>20-POINT QC VERIFIED</span><i>•</i>
+      <span>MG CARE SERVICE HP</span><i>•</i>
+      <span>COD &amp; KIRIM SELURUH INDONESIA</span><i>•</i>
+      <span>SAMSUNG GALAXY</span><i>•</i>
+      <span>XIAOMI PRO</span><i>•</i>
+      <span>INFINIX NFC</span><i>•</i>
+      <span>APPLE IPHONE</span><i>•</i>
+      <span>20-POINT QC VERIFIED</span><i>•</i>
+      <span>MG CARE SERVICE HP</span><i>•</i>
+      <span>COD &amp; KIRIM SELURUH INDONESIA</span><i>•</i>
     </div>
   </div>
 
-  <!-- FLAGSHIP CATALOG -->
+  <!-- CURATED CATALOG (SWIPER MULTI-PHOTO GALLERY) -->
   <section class="sec" id="katalog">
     <div class="in">
-      <div class="sec-head rv">
+      <div class="sec-head">
         <div>
           <span class="eyebrow">CURATED INVENTORY</span>
-          <h2>Katalog <span class="serif-gold">pilihan terbaik.</span></h2>
+          <h2>Pilih unit terbaikmu.</h2>
         </div>
-        <p class="sec-sub">Stok diperbarui real-time langsung dari database MG STORE. Pilih hingga 3 unit untuk dibandingkan berdampingan.</p>
+        <p class="sec-sub">Geser foto di setiap kartu untuk melihat detail fisik asli unit. Pilih hingga 3 HP untuk dibandingkan berdampingan.</p>
       </div>
 
-      <div class="catalog-bar rv">
+      <div class="catalog-bar">
         <div class="search-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <i data-lucide="search"></i>
           <input id="q" type="search" placeholder="Cari HP, merek, atau RAM/ROM..." autocomplete="off">
         </div>
         <div class="filter-group">
@@ -163,31 +127,73 @@
       </div>
 
       <div class="chip-row" id="chips" role="tablist" aria-label="Filter merek"></div>
-
       <div class="catalog-grid" id="grid" aria-live="polite">
         <div class="empty">Memuat inventori MG STORE...</div>
       </div>
     </div>
   </section>
 
-  <!-- MG CARE: SERVICE HP PROFESIONAL -->
+  <!-- PRO DARK SHOWCASE: INTERACTIVE 3D HARDWARE LAB & 20-POINT QC -->
+  <section class="sec-pro" id="hardware-3d">
+    <div class="in pro-split">
+      <div class="pro-copy">
+        <span class="eyebrow-gold">INTERACTIVE 3D HARDWARE LAB</span>
+        <h2>Bukan sekadar nyala.<br>Teruji hingga ke dalam.</h2>
+        <p class="pro-lead">Putar unit 3D secara bebas atau aktifkan mode <strong>X-Ray Mesin</strong> untuk melihat standar inspeksi 4 lapisan hardware yang kami terapkan pada setiap unit.</p>
+
+        <div class="qc-tabs dark" id="qcTabs" role="tablist">
+          <button type="button" class="qc-tab on" data-qc="display">Layar &amp; Biometrik</button>
+          <button type="button" class="qc-tab" data-qc="battery">Baterai &amp; Daya</button>
+          <button type="button" class="qc-tab" data-qc="camera">Kamera &amp; Audio</button>
+          <button type="button" class="qc-tab" data-qc="network">Sinyal &amp; Fisik</button>
+        </div>
+        <ul class="qc-checklist dark" id="qcList"></ul>
+      </div>
+
+      <div class="pro-stage">
+        <div class="stage3d-card">
+          <div class="stage3d-top">
+            <span class="hud-tag">360° INTERACTIVE INSPECTOR</span>
+            <div class="finish-bar" role="group" aria-label="Pilih warna titanium 3D">
+              <button type="button" class="fin-dot obsidian on" data-3d-finish="obsidian" title="Obsidian" aria-label="Obsidian"></button>
+              <button type="button" class="fin-dot gold" data-3d-finish="gold" title="Desert Gold" aria-label="Desert Gold"></button>
+              <button type="button" class="fin-dot titanium" data-3d-finish="titanium" title="Natural Titanium" aria-label="Natural Titanium"></button>
+              <button type="button" class="fin-dot pacific" data-3d-finish="pacific" title="Deep Blue" aria-label="Deep Blue"></button>
+            </div>
+          </div>
+          <div class="stage3d-canvas-wrap">
+            <canvas id="hero3d" aria-label="Model 3D Smartphone Interaktif MG STORE"></canvas>
+          </div>
+          <div class="stage3d-controls" role="tablist" aria-label="Mode kamera 3D">
+            <button type="button" class="hud-btn on" data-3d-mode="studio">360° View</button>
+            <button type="button" class="hud-btn" data-3d-mode="exploded">X-Ray Mesin</button>
+            <button type="button" class="hud-btn" data-3d-mode="camera">Kamera</button>
+            <button type="button" class="hud-btn" data-3d-mode="display">Layar</button>
+          </div>
+          <div class="stage3d-caption" id="hudCaption">Geser untuk memutar unit 360° secara real-time</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MG CARE: SERVICE HP PROFESIONAL (KONSULTASI LANGSUNG, TANPA HARGA) -->
   <section class="sec sec-alt" id="service">
     <div class="in">
-      <div class="sec-head rv">
+      <div class="sec-head">
         <div>
           <span class="eyebrow">MG CARE · REPAIR LAB</span>
-          <h2>Service HP <span class="serif-gold">presisi &amp; bergaransi.</span></h2>
+          <h2>Service HP presisi &amp; bergaransi.</h2>
         </div>
-        <p class="sec-sub">Dikerjakan teknisi berpengalaman dengan sparepart pilihan. Diagnosa transparan, bisa ditunggu untuk kerusakan ringan, dan privasi data 100% aman.</p>
+        <p class="sec-sub">Diagnosa gratis dan transparan. Konsultasikan langsung keluhan HP kamu dengan admin atau jadwalkan kedatangan agar tidak antre.</p>
       </div>
 
       <div class="srv-grid" id="srvGrid"></div>
 
-      <div class="srv-booking rv">
+      <div class="srv-booking">
         <div class="srv-book-left">
           <span class="eyebrow">KONSULTASI &amp; DIAGNOSA GRATIS</span>
-          <h3>Tanya keluhan HP kamu <span class="serif-gold">langsung ke teknisi.</span></h3>
-          <p class="sec-sub">Setiap tipe HP dan tingkat kerusakan berbeda. Pilih merek &amp; kendalamu di bawah untuk langsung konsultasi biaya terbaik bersama admin MG STORE.</p>
+          <h3>Tanya keluhan HP kamu langsung ke teknisi.</h3>
+          <p class="sec-sub">Pilih merek dan jenis kendala untuk melihat estimasi waktu pengerjaan, lalu konsultasikan biaya terbaik langsung lewat WhatsApp Admin.</p>
           <div class="estimator-box">
             <div class="est-head">
               <span class="eyebrow">CEK KELUHAN CEPAT</span>
@@ -211,38 +217,24 @@
             </div>
             <div class="est-output">
               <span>Estimasi Waktu Pengerjaan</span>
-              <strong id="srvEstResult">±45 Menit (Bisa Ditunggu) · Konsultasi Biaya via Admin</strong>
+              <strong id="srvEstResult">±45 Menit (Bisa Ditunggu) · Tanya Biaya via Admin</strong>
             </div>
-            <a class="btn-gold full-w mt-16" id="srvDirectWa" href="#kontak" target="_blank" rel="noopener noreferrer">Konsultasi &amp; Tanya Biaya via WA →</a>
+            <a class="btn-primary full-w mt-16" id="srvDirectWa" href="#kontak" target="_blank" rel="noopener noreferrer">Konsultasi &amp; Tanya Biaya via WA ›</a>
           </div>
         </div>
 
         <form class="trade-form" id="serviceForm" novalidate>
           <h3>Atau Tinggalkan Jadwal Booking</h3>
           <div class="field-row">
-            <label>
-              <span>Nama lengkap</span>
-              <input name="customer_name" type="text" required minlength="2" maxlength="80" placeholder="Nama kamu">
-            </label>
-            <label>
-              <span>Nomor WhatsApp</span>
-              <input name="customer_wa" type="tel" required maxlength="25" placeholder="08xxxxxxxxxx">
-            </label>
+            <label><span>Nama lengkap</span><input name="customer_name" type="text" required minlength="2" maxlength="80" placeholder="Nama kamu"></label>
+            <label><span>Nomor WhatsApp</span><input name="customer_wa" type="tel" required maxlength="25" placeholder="08xxxxxxxxxx"></label>
           </div>
-          <label>
-            <span>Tipe HP &amp; Jenis Service</span>
-            <input name="device_info" id="srvDeviceInput" type="text" required maxlength="160" placeholder="Contoh: iPhone 11 – Layar pecah / ganti baterai">
-          </label>
-          <label>
-            <span>Keluhan detail</span>
-            <textarea name="message" rows="3" required minlength="5" maxlength="600" placeholder="Ceritakan kronologi kerusakan (mis. jatuh, layar bergaris, baterai cepat habis, kena air)..."></textarea>
-          </label>
-          <div class="hp-field" aria-hidden="true">
-            <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
-          </div>
+          <label><span>Tipe HP &amp; Jenis Service</span><input name="device_info" id="srvDeviceInput" type="text" required maxlength="160" placeholder="Contoh: iPhone 11 – Layar pecah / ganti baterai"></label>
+          <label><span>Keluhan detail</span><textarea name="message" rows="3" required minlength="5" maxlength="600" placeholder="Ceritakan kronologi kerusakan..."></textarea></label>
+          <div class="hp-field" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-alert" id="srvAlert" role="status" hidden></div>
           <div class="srv-form-acts">
-            <button class="btn-gold full-w" type="submit" id="srvSubmit">Kirim Booking &amp; Minta Dihubungi</button>
+            <button class="btn-primary full-w" type="submit" id="srvSubmit">Kirim Booking &amp; Minta Dihubungi</button>
             <a class="btn-glass full-w" id="srvWa" href="#kontak" target="_blank" rel="noopener noreferrer">Chat Admin Langsung via WhatsApp</a>
           </div>
         </form>
@@ -250,100 +242,40 @@
     </div>
   </section>
 
-  <!-- BENTO GRID: 20-POINT QC LAB & BRAND STANDARD -->
-  <section class="sec sec-alt" id="qc-lab">
+  <!-- BENTO STORE STANDARD & CURATION TIMELINE -->
+  <section class="sec" id="qc-lab">
     <div class="in">
-      <div class="sec-head rv">
-        <div>
-          <span class="eyebrow">ENGINEERING GRADE INSPECTION</span>
-          <h2>Beli bekas, <span class="serif-gold">tanpa kompromi.</span></h2>
-        </div>
-        <p class="sec-sub">Bukan sekadar hidup lalu dijual. Setiap unit wajib lulus 4 klaster pengujian ketat sebelum masuk etalase.</p>
-      </div>
-
       <div class="bento-grid">
-        <!-- Bento 1: Interactive QC Lab -->
-        <article class="bento-card span-7 rv">
-          <div class="bento-top">
-            <span class="eyebrow">INTERACTIVE 20-POINT QC LAB</span>
-            <span class="pill-mono">PASS RATE 100%</span>
-          </div>
-          <h3>Inspeksi menyeluruh di setiap unit.</h3>
-          <div class="qc-tabs" id="qcTabs" role="tablist">
-            <button type="button" class="qc-tab on" data-qc="display">Layar &amp; Biometrik</button>
-            <button type="button" class="qc-tab" data-qc="battery">Baterai &amp; Daya</button>
-            <button type="button" class="qc-tab" data-qc="camera">Kamera &amp; Audio</button>
-            <button type="button" class="qc-tab" data-qc="network">Sinyal &amp; Fisik</button>
-          </div>
-          <ul class="qc-checklist" id="qcList"></ul>
-        </article>
-
-        <!-- Bento 2: Store Profile & Trust -->
-        <article class="bento-card span-5 bento-gold rv">
+        <article class="bento-card span-5">
           <div class="store-crest">
             <img src="/assets/logo.webp" alt="Logo MG STORE">
-            <div>
-              <h3>MG STORE Boutique</h3>
-              <span>Spesialis HP Bekas Berkualitas</span>
-            </div>
+            <div><h3>MG STORE Boutique</h3><span>Spesialis HP Bekas &amp; Service</span></div>
           </div>
           <div class="prof-rows" id="prof"></div>
-          <a class="btn-gold full-w mt-16" id="bentoWa" href="#kontak" target="_blank" rel="noopener noreferrer">Konsultasi Gratis via WhatsApp</a>
+          <a class="btn-primary full-w mt-16" id="bentoWa" href="#kontak" target="_blank" rel="noopener noreferrer">Konsultasi Gratis via WhatsApp</a>
         </article>
-
-        <!-- Bento 3, 4, 5 -->
-        <article class="bento-card span-4 rv">
-          <span class="bento-num">01</span>
-          <h3>Foto &amp; Video Asli</h3>
-          <p>Lecet sekecil apa pun kami sebutkan secara jujur. Kamu bisa minta video detail unit sebelum transfer atau COD.</p>
+        <article class="bento-card span-7">
+          <span class="eyebrow">STANDAR KURASI 4 TAHAP</span>
+          <h3>Jujur kondisi, transparan harga.</h3>
+          <div class="timeline-strip">
+            <div class="tl-step"><span class="tl-dot">01</span><h4>Seleksi Ketat</h4><p>Hanya unit sehat tanpa riwayat rusak berat yang lolos masuk etalase.</p></div>
+            <div class="tl-step"><span class="tl-dot">02</span><h4>20-Point QC</h4><p>Uji layar, biometrik, kamera, baterai, hingga kestabilan sinyal.</p></div>
+            <div class="tl-step"><span class="tl-dot">03</span><h4>Foto Asli</h4><p>Kondisi difoto apa adanya tanpa filter agar tidak ada kejutan saat sampai.</p></div>
+            <div class="tl-step"><span class="tl-dot">04</span><h4>COD / Kirim</h4><p>Cek sepuasnya saat ketemu atau dikirim aman berasuransi.</p></div>
+          </div>
         </article>
-        <article class="bento-card span-4 rv">
-          <span class="bento-num">02</span>
-          <h3>COD &amp; Kirim Aman</h3>
-          <p>Cek langsung di tempat sebelum bayar, atau kirim ke seluruh Indonesia dengan bubble wrap tebal &amp; asuransi.</p>
-        </article>
-        <article class="bento-card span-4 rv">
-          <span class="bento-num">03</span>
-          <h3>Harga Jujur &amp; Nego</h3>
-          <p>Harga rasional mengikuti kondisi fisik &amp; baterai. Tanpa biaya tersembunyi, terbuka untuk negosiasi wajar.</p>
-        </article>
-      </div>
-
-      <!-- 4-STAGE CURATION TIMELINE -->
-      <div class="timeline-strip rv">
-        <div class="tl-step">
-          <span class="tl-dot">01</span>
-          <h4>Seleksi Ketat</h4>
-          <p>Hanya unit sehat tanpa riwayat rusak berat yang masuk kurasi.</p>
-        </div>
-        <div class="tl-step">
-          <span class="tl-dot">02</span>
-          <h4>20-Point QC</h4>
-          <p>Uji layar, biometrik, kamera, baterai, hingga kestabilan sinyal.</p>
-        </div>
-        <div class="tl-step">
-          <span class="tl-dot">03</span>
-          <h4>Steril &amp; Foto Asli</h4>
-          <p>Unit dibersihkan total dan difoto apa adanya tanpa filter.</p>
-        </div>
-        <div class="tl-step">
-          <span class="tl-dot">04</span>
-          <h4>COD / Kirim Aman</h4>
-          <p>Cek sepuasnya saat ketemu atau dikirim berasuransi ke alamatmu.</p>
-        </div>
       </div>
     </div>
   </section>
 
-  <!-- TRADE-IN STUDIO + INSTANT ESTIMATOR -->
-  <section class="sec" id="tukartambah">
+  <!-- TRADE-IN STUDIO -->
+  <section class="sec sec-alt" id="tukartambah">
     <div class="in">
-      <div class="trade-studio rv">
+      <div class="trade-studio">
         <div class="trade-left">
           <span class="eyebrow">BUY · SELL · TRADE STUDIO</span>
-          <h2>Upgrade HP lama jadi <span class="serif-gold">flagship baru.</span></h2>
-          <p class="sec-sub">Dapatkan simulasi taksiran cepat secara instan, lalu kirim detail unitmu ke tim MG STORE untuk penawaran final.</p>
-
+          <h2>Upgrade HP lama jadi flagship baru.</h2>
+          <p class="sec-sub">Dapatkan simulasi taksiran cepat secara instan, lalu kirim detail unitmu ke tim MG STORE untuk penawaran terbaik.</p>
           <div class="estimator-box">
             <div class="est-head">
               <span class="eyebrow">SIMULASI TAKSIRAN CEPAT</span>
@@ -355,7 +287,7 @@
                 <option value="apple_std">iPhone Reguler (XR / 11 / 12 / 13)</option>
                 <option value="samsung_s">Samsung Galaxy S / Z Series</option>
                 <option value="samsung_a">Samsung Galaxy A Series</option>
-                <option value="android_mid">Xiaomi / OPPO / Vivo Mid-Range</option>
+                <option value="android_mid">Xiaomi / OPPO / Vivo / Infinix</option>
               </select>
               <select id="estCond" aria-label="Pilih kondisi HP lama">
                 <option value="1">Mulus Fullset (Dus + Charger)</option>
@@ -365,7 +297,7 @@
             </div>
             <div class="est-output">
               <span>Perkiraan Nilai Tukar Tambah</span>
-              <strong id="estResult">Rp4.500.000 – Rp11.000.000</strong>
+              <strong id="estResult">Rp5.500.000 – Rp13.500.000</strong>
             </div>
           </div>
         </div>
@@ -373,14 +305,8 @@
         <form class="trade-form" id="tradeForm" novalidate>
           <h3>Kirim Detail Unitmu</h3>
           <div class="field-row">
-            <label>
-              <span>Nama lengkap</span>
-              <input name="customer_name" type="text" required minlength="2" maxlength="80" placeholder="Nama kamu">
-            </label>
-            <label>
-              <span>Nomor WhatsApp</span>
-              <input name="customer_wa" type="tel" required maxlength="25" placeholder="08xxxxxxxxxx">
-            </label>
+            <label><span>Nama lengkap</span><input name="customer_name" type="text" required minlength="2" maxlength="80" placeholder="Nama kamu"></label>
+            <label><span>Nomor WhatsApp</span><input name="customer_wa" type="tel" required maxlength="25" placeholder="08xxxxxxxxxx"></label>
           </div>
           <div class="field-row">
             <label>
@@ -392,61 +318,50 @@
                 <option value="order">Booking / Pesan Unit</option>
               </select>
             </label>
-            <label>
-              <span>Model &amp; Kapasitas HP</span>
-              <input name="device_info" type="text" maxlength="160" placeholder="Mis. iPhone 12 128GB">
-            </label>
+            <label><span>Model &amp; Kapasitas HP</span><input name="device_info" type="text" maxlength="160" placeholder="Mis. iPhone 12 128GB"></label>
           </div>
-          <label>
-            <span>Kondisi &amp; catatan</span>
-            <textarea name="message" rows="3" required minlength="5" maxlength="600" placeholder="Ceritakan kondisi fisik, kelengkapan dus/charger, atau unit yang kamu incar..."></textarea>
-          </label>
-          <div class="hp-field" aria-hidden="true">
-            <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
-          </div>
+          <label><span>Kondisi &amp; catatan</span><textarea name="message" rows="3" required minlength="5" maxlength="600" placeholder="Ceritakan kondisi fisik, kelengkapan box/charger, atau unit yang kamu incar..."></textarea></label>
+          <div class="hp-field" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-alert" id="tradeAlert" role="status" hidden></div>
-          <button class="btn-gold full-w" type="submit" id="tradeSubmit">Kirim Penawaran ke MG STORE</button>
+          <button class="btn-primary full-w" type="submit" id="tradeSubmit">Kirim Penawaran ke MG STORE</button>
         </form>
       </div>
     </div>
   </section>
 
   <!-- TESTIMONIALS -->
-  <section class="sec sec-alt" id="testimoni">
+  <section class="sec" id="testimoni">
     <div class="in">
-      <div class="sec-head rv">
-        <div>
-          <span class="eyebrow">VERIFIED BUYERS</span>
-          <h2>Dipercaya <span class="serif-gold">ratusan pembeli.</span></h2>
-        </div>
-        <p class="sec-sub">Pengalaman nyata pelanggan yang sudah bertransaksi COD maupun pengiriman luar kota.</p>
+      <div class="sec-head">
+        <div><span class="eyebrow">VERIFIED BUYERS</span><h2>Dipercaya ratusan pembeli.</h2></div>
+        <p class="sec-sub">Pengalaman nyata pelanggan COD maupun pengiriman luar kota.</p>
       </div>
       <div class="tm-grid" id="tm"></div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section class="sec" id="faq">
+  <section class="sec sec-alt" id="faq">
     <div class="in faq-wrap">
-      <div class="rv">
+      <div>
         <span class="eyebrow">FREQUENTLY ASKED</span>
-        <h2>Semua yang perlu <span class="serif-gold">kamu tahu.</span></h2>
+        <h2>Semua yang perlu kamu tahu.</h2>
         <p class="sec-sub">Masih ada pertanyaan lain? Tim kami siap membalas cepat lewat WhatsApp.</p>
-        <a class="btn-glass mt-24" id="faqWa" href="#kontak" target="_blank" rel="noopener noreferrer">Tanya Admin Langsung →</a>
+        <a class="btn-glass mt-24" id="faqWa" href="#kontak" target="_blank" rel="noopener noreferrer">Tanya Admin Langsung ›</a>
       </div>
-      <div class="faq-list rv" id="faqs"></div>
+      <div class="faq-list" id="faqs"></div>
     </div>
   </section>
 
   <!-- FINAL CTA -->
-  <section class="sec cta-band" id="kontak">
+  <section class="sec" id="kontak">
     <div class="in">
-      <div class="cta-box rv">
+      <div class="cta-box">
         <span class="eyebrow">READY TO UPGRADE</span>
-        <h2>Temukan HP incaranmu <span class="serif-gold">hari ini.</span></h2>
-        <p>Chat admin untuk cek stok terbaru, minta video detail unit, atau atur jadwal COD.</p>
-        <div class="cta-row center">
-          <a class="btn-gold lg" id="contactWa" href="#" target="_blank" rel="noopener noreferrer">Chat WhatsApp Sekarang</a>
+        <h2>Temukan HP incaranmu hari ini.</h2>
+        <p>Chat admin untuk cek stok terbaru, minta video detail unit, atau konsultasi service HP.</p>
+        <div class="hero-cta center">
+          <a class="btn-primary lg" id="contactWa" href="#" target="_blank" rel="noopener noreferrer">Chat WhatsApp Sekarang</a>
           <a class="btn-glass lg" id="ig" href="#" target="_blank" rel="noopener noreferrer">Follow Instagram</a>
         </div>
         <div class="ct-grid" id="ct"></div>
@@ -454,40 +369,31 @@
     </div>
   </section>
 
-  <!-- MONUMENTAL FOOTER -->
+  <!-- FOOTER -->
   <footer class="site-footer">
     <div class="in">
       <div class="foot-top">
         <div class="foot-brand">
-          <img src="/assets/logo.webp" alt="MG STORE" width="36" height="36">
-          <div>
-            <strong>MG STORE</strong>
-            <span>Pre-Owned Flagship Boutique · Buy · Sell · Trade</span>
-          </div>
+          <img src="/assets/logo.webp" alt="MG STORE" width="34" height="34">
+          <div><strong>MG STORE</strong><span>Flagship Pre-Owned &amp; Repair Lab</span></div>
         </div>
         <div class="foot-nav">
           <a href="#katalog">Katalog</a>
+          <a href="#hardware-3d">Inspeksi 3D</a>
           <a href="#service">Service HP</a>
-          <a href="#qc-lab">20-Point QC</a>
           <a href="#tukartambah">Trade-In</a>
-          <a href="#faq">FAQ</a>
+          <a href="#faq">Bantuan</a>
           <a href="/admin">Admin SOC</a>
         </div>
       </div>
-      <div class="foot-wordmark" aria-hidden="true">MG STORE</div>
       <div class="foot-bottom">
         <span>© 2026 MG STORE. Stok dan harga dapat berubah sewaktu-waktu.</span>
-        <span class="mono">SECURED BY HARDENED BACKEND &amp; WAF</span>
+        <span class="mono">HARDENED FULL-STACK · STRICT CSP &amp; WAF</span>
       </div>
     </div>
   </footer>
 
-  <!-- FLOATING WHATSAPP -->
-  <a class="fab" id="fabWa" href="#" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
-  </a>
-
-  <!-- FLOATING COMPARE DOCK -->
+  <!-- COMPARE DOCK -->
   <div class="compare-dock" id="compareDock" hidden>
     <div class="compare-info">
       <strong id="compareCount">0 unit dipilih</strong>
@@ -495,7 +401,7 @@
     </div>
     <div class="compare-acts">
       <button type="button" class="btn-glass sm" id="compareClear">Reset</button>
-      <button type="button" class="btn-gold sm" id="compareOpen">Bandingkan</button>
+      <button type="button" class="btn-primary sm" id="compareOpen">Bandingkan</button>
     </div>
   </div>
 
@@ -507,6 +413,11 @@
     </div>
   </div>
 
+  <script src="/js/vendor/gsap.min.js" defer></script>
+  <script src="/js/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/js/vendor/lenis.min.js" defer></script>
+  <script src="/js/vendor/swiper-bundle.min.js" defer></script>
+  <script src="/js/vendor/lucide.min.js" defer></script>
   <script src="/js/app.js" defer></script>
   <script type="module" src="/js/hero3d.js"></script>
 </body>

@@ -1,6 +1,24 @@
 'use strict';
 
 (() => {
+  const SERVICES = [
+    ['smartphone', 'LCD & LAYAR', 'Ganti LCD / Layar Original', 'Layar pecah, bergaris, touch error, atau green screen. True Tone & warna tetap terjaga.', 'Diagnosa Gratis', '±45 Menit'],
+    ['battery-charging', 'BATERAI', 'Ganti Baterai High-Capacity', 'Solusi baterai cepat drop, kembung, atau service. Sel berkualitas & bergaransi.', 'Diagnosa Gratis', '±30 Menit'],
+    ['camera', 'BIOMETRIK & CAM', 'Kamera, Face ID & Speaker', 'Perbaikan kamera buram/getar, kaca lensa pecah, Face ID error, speaker sember, atau mic mati.', 'Diagnosa Gratis', '±60 Menit'],
+    ['cpu', 'MESIN & IC', 'Service IC, Mati Total & Kena Air', 'Penanganan korsleting, IC charging, IC sinyal, hingga HP kena air dengan mikroskop presisi.', 'Cek & Konsultasi', '1–3 Hari'],
+    ['shield-check', 'BODY & HOUSING', 'Ganti Backdoor & Housing', 'Ganti kaca belakang pecah dengan laser presisi atau ganti frame agar fisik kembali mulus.', 'Diagnosa Gratis', '±60 Menit'],
+    ['refresh-cw', 'SOFTWARE', 'Software, Bootloop & Backup', 'Atasi stuck logo, bootloop, update OS gagal, serta pemulihan data secara aman.', 'Diagnosa Gratis', '±30 Menit']
+  ];
+
+  const SRV_DURATIONS = {
+    'Ganti LCD / Layar Pecah': '±45 Menit (Bisa Ditunggu)',
+    'Ganti Baterai Drop / Kembung': '±30 Menit (Bisa Ditunggu)',
+    'Port Charging / Speaker / Mic': '±45 Menit (Bisa Ditunggu)',
+    'Kamera / Face ID / Kaca Lensa': '±60 Menit',
+    'Service IC / Mati Total / Kena Air': '1–3 Hari Kerja (Cek Kondisi Dulu)',
+    'Software / Bootloop / Stuck Logo': '±30 Menit (Bisa Ditunggu)'
+  };
+
   const QC_DATA = {
     display: [
       ['Layar Original & True Tone Aktif', 'PASS'],
@@ -32,24 +50,6 @@
     ]
   };
 
-  const SERVICES = [
-    ['LCD & LAYAR', 'Ganti LCD / Layar Original', 'Layar pecah, bergaris, touch error, atau green screen. True Tone & warna tetap terjaga.', 'Diagnosa Gratis', '±45 Menit'],
-    ['BATERAI', 'Ganti Baterai High-Capacity', 'Solusi baterai cepat drop, kembung, atau service. Menggunakan sel baterai berkualitas & bergaransi.', 'Diagnosa Gratis', '±30 Menit'],
-    ['BIOMETRIK & CAM', 'Kamera, Face ID & Speaker', 'Perbaikan kamera buram/getar, kaca lensa pecah, Face ID error, speaker sember, atau mic mati.', 'Diagnosa Gratis', '±60 Menit'],
-    ['MESIN & IC', 'Service IC, Mati Total & Kena Air', 'Penanganan korsleting, IC charging, IC sinyal, hingga HP kena air dengan mikroskop presisi.', 'Cek & Konsultasi', '1–3 Hari'],
-    ['BODY & HOUSING', 'Ganti Backdoor & Housing', 'Ganti kaca belakang pecah dengan laser presisi atau ganti frame agar fisik kembali mulus.', 'Diagnosa Gratis', '±60 Menit'],
-    ['SOFTWARE', 'Software, Bootloop & Backup', 'Atasi stuck logo, bootloop, update OS gagal, serta pemulihan dan pemindahan data secara aman.', 'Diagnosa Gratis', '±30 Menit']
-  ];
-
-  const SRV_DURATIONS = {
-    'Ganti LCD / Layar Pecah': '±45 Menit (Bisa Ditunggu)',
-    'Ganti Baterai Drop / Kembung': '±30 Menit (Bisa Ditunggu)',
-    'Port Charging / Speaker / Mic': '±45 Menit (Bisa Ditunggu)',
-    'Kamera / Face ID / Kaca Lensa': '±60 Menit',
-    'Service IC / Mati Total / Kena Air': '1–3 Hari Kerja (Cek Kondisi Dulu)',
-    'Software / Bootloop / Stuck Logo': '±30 Menit (Bisa Ditunggu)'
-  };
-
   const EST_RANGES = {
     apple_pro: [5500000, 13500000],
     apple_std: [2400000, 7500000],
@@ -68,9 +68,8 @@
     ['Apakah setiap HP sudah dicek 20+ titik?', 'Ya. Setiap unit wajib melewati 4 klaster pengujian (Layar & Biometrik, Baterai, Kamera & Audio, Sinyal & Fisik) sebelum masuk katalog.'],
     ['Apakah ada garansi toko?', 'Ada garansi toko untuk kendala fungsi sesuai yang tertera di detail masing-masing unit.'],
     ['Bisa COD dan cek sepuasnya?', 'Bisa banget. Kamu boleh tes semua fungsi langsung saat bertemu sebelum membayar.'],
-    ['Bisa kirim ke luar kota dengan aman?', 'Bisa. Kami kirim ke seluruh Indonesia dengan packing kayu/bubble wrap tebal dan opsi asuransi pengiriman.'],
+    ['Bisa kirim ke luar kota dengan aman?', 'Bisa. Kami kirim ke seluruh Indonesia dengan bubble wrap tebal dan opsi asuransi pengiriman.'],
     ['Apakah bisa tukar tambah (Trade-In)?', 'Bisa! Gunakan kalkulator simulasi di atas lalu kirim detail HP lamamu, tim kami akan segera menaksir harga terbaik.'],
-    ['Apakah harga masih bisa nego?', 'Boleh, silakan chat admin via WhatsApp untuk negosiasi harga yang wajar.'],
     ['Apakah menerima service HP semua merek?', 'Ya! MG CARE melayani service iPhone, Samsung, Xiaomi, OPPO, Vivo, hingga kerusakan mesin/IC dengan diagnosa gratis dan garansi service.']
   ];
 
@@ -88,16 +87,13 @@
   let products = [];
   let activeBrand = 'Semua';
   let compareIds = [];
+  let swiperInstances = [];
 
   const $ = (id) => document.getElementById(id);
 
   function esc(text) {
     return String(text ?? '').replace(/[&<>"']/g, (ch) => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[ch]));
   }
 
@@ -131,16 +127,51 @@
     return list.length ? list : [resolveProductImage(product)];
   }
 
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+
   function galleryMarkup(p) {
     const imgs = productImages(p);
     const slides = imgs.map((src, i) =>
-      `<img src="${esc(src)}" alt="${esc(p.name)} foto ${i + 1}" loading="${i ? 'lazy' : 'eager'}" draggable="false">`
+      `<div class="swiper-slide"><img src="${esc(src)}" alt="${esc(p.name)} foto ${i + 1}" loading="${i ? 'lazy' : 'eager'}"></div>`
     ).join('');
-    if (imgs.length < 2) return `<div class="gal-track">${slides}</div>`;
-    return `<div class="gal-track" data-gal>${slides}</div>
-      <button type="button" class="gal-nav prev" data-gal-step="-1" aria-label="Foto sebelumnya">&#8249;</button>
-      <button type="button" class="gal-nav next" data-gal-step="1" aria-label="Foto berikutnya">&#8250;</button>
-      <span class="gal-count mono" data-gal-count>1 / ${imgs.length}</span>`;
+    const nav = imgs.length > 1
+      ? `<div class="swiper-button-prev"></div><div class="swiper-button-next"></div><div class="swiper-pagination"></div><span class="gal-count mono" data-gal-count>1 / ${imgs.length}</span>`
+      : '';
+    return `<div class="swiper" data-prod-swiper><div class="swiper-wrapper">${slides}</div>${nav}</div>`;
+  }
+
+  function initCardSwipers() {
+    swiperInstances.forEach((s) => { try { s.destroy(true, true); } catch {} });
+    swiperInstances = [];
+    if (typeof window.Swiper !== 'function') return;
+    document.querySelectorAll('[data-prod-swiper]').forEach((el) => {
+      const total = el.querySelectorAll('.swiper-slide').length;
+      if (total < 2) return;
+      const counter = el.querySelector('[data-gal-count]');
+      const instance = new window.Swiper(el, {
+        slidesPerView: 1,
+        speed: 380,
+        grabCursor: true,
+        navigation: {
+          nextEl: el.querySelector('.swiper-button-next'),
+          prevEl: el.querySelector('.swiper-button-prev')
+        },
+        pagination: {
+          el: el.querySelector('.swiper-pagination'),
+          clickable: true
+        },
+        on: {
+          slideChange(sw) {
+            if (counter) counter.textContent = `${sw.activeIndex + 1} / ${total}`;
+          }
+        }
+      });
+      swiperInstances.push(instance);
+    });
   }
 
   function modalGalleryMarkup(p) {
@@ -151,25 +182,6 @@
         ).join('')}</div>`
       : '';
     return `<div class="mg-gallery"><div class="mg-main"><img id="mgMainImg" src="${esc(imgs[0])}" alt="${esc(p.name)}"></div>${thumbs}</div>`;
-  }
-
-  // Reveal observer
-  const io = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('show');
-            io.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.08 })
-    : null;
-
-  function revealElements() {
-    document.querySelectorAll('.rv:not(.show)').forEach((el) => {
-      if (io) io.observe(el);
-      else el.classList.add('show');
-    });
   }
 
   function renderQcList(key) {
@@ -197,23 +209,26 @@
   }
 
   function renderServiceCards() {
-    $('srvGrid').innerHTML = SERVICES.map(([tag, title, desc, label, time]) => {
+    $('srvGrid').innerHTML = SERVICES.map(([iconName, tag, title, desc, label, time]) => {
       const msg = `Halo MG STORE, saya mau konsultasi layanan ${title}. Boleh tanya estimasi biaya & jadwalnya?`;
       return `
-        <article class="srv-card rv">
+        <article class="srv-card">
           <div class="srv-card-top">
-            <span class="eyebrow">${esc(tag)}</span>
+            <div class="srv-title-group">
+              <span class="srv-icon"><i data-lucide="${esc(iconName)}"></i></span>
+              <span class="eyebrow srv-tag">${esc(tag)}</span>
+            </div>
             <span class="srv-time">${esc(time)}</span>
           </div>
           <h3>${esc(title)}</h3>
           <p>${esc(desc)}</p>
           <div class="srv-card-foot">
             <span class="srv-price">${esc(label)}</span>
-            <a class="btn-glass sm" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">Konsultasi WA →</a>
+            <a class="btn-glass sm" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">Konsultasi WA ›</a>
           </div>
-        </article>
-      `;
+        </article>`;
     }).join('');
+    refreshIcons();
   }
 
   function renderStaticSections() {
@@ -223,7 +238,7 @@
     updateServiceEstimator();
 
     $('tm').innerHTML = TESTIMONIALS.map(([quote, author, role]) =>
-      `<article class="tm-card rv"><div class="stars" aria-label="5 bintang">★★★★★</div><q>“${esc(quote)}”</q><div class="tm-author"><b>${esc(author)}</b>${esc(role)}</div></article>`
+      `<article class="tm-card"><div class="stars" aria-label="5 bintang">★★★★★</div><q>“${esc(quote)}”</q><div class="tm-author"><b>${esc(author)}</b>${esc(role)}</div></article>`
     ).join('');
 
     $('faqs').innerHTML = FAQS.map(([q, a]) =>
@@ -257,11 +272,10 @@
     $('bentoWa').href = waUrl(defaultMsg);
     $('srvWa').href = waUrl('Halo MG STORE, saya mau konsultasi service HP.');
     $('faqWa').href = waUrl(defaultMsg);
+    $('contactWa').href = waUrl('Halo MG STORE, saya mau beli HP bekas.');
+    $('ig').href = 'https://instagram.com/' + encodeURIComponent(settings.ig || 'mgstore');
     renderServiceCards();
     updateServiceEstimator();
-    $('contactWa').href = waUrl('Halo MG STORE, saya mau beli HP bekas.');
-    $('fabWa').href = waUrl(defaultMsg);
-    $('ig').href = 'https://instagram.com/' + encodeURIComponent(settings.ig || 'mgstore');
   }
 
   function renderChips() {
@@ -313,19 +327,17 @@
     if (!list.length) {
       $('grid').innerHTML = '<div class="empty">Tidak ada unit yang cocok dengan filter kamu.</div>';
       renderChips();
-      revealElements();
       return;
     }
 
     $('grid').innerHTML = list.map((p) => {
       const msg = `Halo MG STORE, saya tertarik dengan ${p.name} (${p.spec || '-'}) seharga ${formatRp(p.price)}. Apakah masih tersedia?`;
-      const img = resolveProductImage(p);
       const hasDiscount = p.original_price && p.original_price > p.price;
       const pct = hasDiscount ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
       const inCompare = compareIds.includes(p.id);
 
       return `
-        <article class="prod-card rv">
+        <article class="prod-card">
           <div class="prod-stage">
             ${galleryMarkup(p)}
             <div class="stage-top">
@@ -335,7 +347,7 @@
           </div>
           <div class="prod-body">
             <div class="prod-kicker">
-              <span>${esc(p.brand).toUpperCase()}${p.featured && !p.sold ? ' · ★ UNGGULAN' : ''}</span>
+              <span>${esc(p.brand).toUpperCase()}${p.featured && !p.sold ? ' · UNGGULAN' : ''}</span>
               ${pct > 0 ? `<span class="disc-tag">HEMAT ${pct}%</span>` : ''}
             </div>
             <h3>${esc(p.name)}</h3>
@@ -349,7 +361,7 @@
             </div>
             <div class="prod-actions">
               <button type="button" class="btn-glass sm" data-detail="${p.id}">Detail</button>
-              <a class="btn-gold sm${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Terjual' : 'Pesan'}</a>
+              <a class="btn-primary sm${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Terjual' : 'Pesan'}</a>
               <button type="button" class="cmp-btn${inCompare ? ' on' : ''}" data-compare="${p.id}" title="Bandingkan unit">${inCompare ? '✓' : 'VS'}</button>
             </div>
           </div>
@@ -358,14 +370,13 @@
 
     renderChips();
     updateCompareDock();
-    revealElements();
+    initCardSwipers();
   }
 
   function openProductModal(productId) {
     const p = products.find((item) => item.id === Number(productId));
     if (!p) return;
 
-    const img = resolveProductImage(p);
     const msg = `Halo MG STORE, saya tertarik dengan ${p.name} (${p.spec || '-'}) seharga ${formatRp(p.price)}. Boleh minta video detail unitnya?`;
     const hasDiscount = p.original_price && p.original_price > p.price;
 
@@ -381,14 +392,14 @@
       <div class="modal-specs">
         <div><span>Merek</span><strong>${esc(p.brand)}</strong></div>
         <div><span>Spek / Kapasitas</span><strong>${esc(p.spec || '-')}</strong></div>
-        <div><span>Kesehatan Baterai</span><strong>${esc(p.battery || '-')}</strong></div>
+        <div><span>Baterai</span><strong>${esc(p.battery || '-')}</strong></div>
         <div><span>Garansi</span><strong>${esc(p.warranty || 'Garansi toko')}</strong></div>
       </div>
       <div class="modal-notes">
-        <strong>Catatan QC &amp; Kondisi:</strong><br>
+        <strong>Catatan Kondisi:</strong><br>
         ${esc(p.condition_notes || 'Unit sudah lolos inspeksi 20+ titik fungsi dan siap pakai.')}
       </div>
-      <a class="btn-gold full-w${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Unit Sudah Terjual' : 'Pesan & Minta Video via WhatsApp'}</a>
+      <a class="btn-primary full-w${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Unit Sudah Terjual' : 'Pesan & Minta Video via WhatsApp'}</a>
     `;
 
     $('productModal').hidden = false;
@@ -407,9 +418,7 @@
       <h3 id="modalTitle">Perbandingan ${selected.length} Unit Pilihan</h3>
       <div class="cmp-table-wrap">
         <table class="cmp-table">
-          <thead>
-            <tr><th>Parameter</th>${selected.map((p) => `<td><strong>${esc(p.name)}</strong></td>`).join('')}</tr>
-          </thead>
+          <thead><tr><th>Parameter</th>${selected.map((p) => `<td><strong>${esc(p.name)}</strong></td>`).join('')}</tr></thead>
           <tbody>
             <tr><th>Merek</th>${selected.map((p) => `<td>${esc(p.brand)}</td>`).join('')}</tr>
             <tr><th>Harga</th>${selected.map((p) => `<td class="mono"><strong>${formatRp(p.price)}</strong></td>`).join('')}</tr>
@@ -420,7 +429,7 @@
             <tr><th>Status</th>${selected.map((p) => `<td>${p.sold ? 'Terjual' : 'Ready Stock'}</td>`).join('')}</tr>
             <tr><th>Aksi</th>${selected.map((p) => {
               const msg = `Halo MG STORE, saya mau pesan ${p.name} (${p.spec || '-'}) seharga ${formatRp(p.price)}.`;
-              return `<td><a class="btn-gold sm${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Terjual' : 'Pesan'}</a></td>`;
+              return `<td><a class="btn-primary sm${p.sold ? ' off' : ''}" href="${waUrl(msg)}" target="_blank" rel="noopener noreferrer">${p.sold ? 'Terjual' : 'Pesan'}</a></td>`;
             }).join('')}</tr>
           </tbody>
         </table>
@@ -436,7 +445,6 @@
     document.body.style.overflow = '';
   }
 
-  // Theme management (defaults to flagship luxury obsidian dark)
   function initTheme() {
     const saved = localStorage.getItem('mg-theme');
     if (saved === 'light' || saved === 'dark') {
@@ -450,7 +458,6 @@
     });
   }
 
-  // Mobile menu
   function initMobileMenu() {
     const btn = $('menuToggle');
     const menu = $('mobileMenu');
@@ -467,76 +474,27 @@
     });
   }
 
-  function initServiceForm() {
-    const form = $('serviceForm');
-    const alertBox = $('srvAlert');
-    const submitBtn = $('srvSubmit');
+  function initFormHandler(formId, alertId, btnId, fixedType, defaultBtnText, successText) {
+    const form = $(formId);
+    const alertBox = $(alertId);
+    const submitBtn = $(btnId);
+    if (!form) return;
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       alertBox.hidden = true;
       alertBox.className = 'form-alert';
-
       const fd = new FormData(form);
       const payload = {
         customer_name: fd.get('customer_name'),
         customer_wa: fd.get('customer_wa'),
-        type: 'service',
+        type: fixedType || fd.get('type'),
         device_info: fd.get('device_info'),
         message: fd.get('message'),
         website: fd.get('website')
       };
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Mengirim Booking...';
-
-      try {
-        const res = await fetch('/api/public/inquiries', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Gagal mengirim booking service.');
-        alertBox.textContent = 'Booking service diterima! Teknisi MG STORE akan segera menghubungi kamu via WhatsApp.';
-        alertBox.classList.add('ok');
-        alertBox.hidden = false;
-        form.reset();
-      } catch (err) {
-        alertBox.textContent = err.message;
-        alertBox.classList.add('err');
-        alertBox.hidden = false;
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Booking Service Sekarang';
-      }
-    });
-  }
-
-  // Trade-in Form
-  function initTradeForm() {
-    const form = $('tradeForm');
-    const alertBox = $('tradeAlert');
-    const submitBtn = $('tradeSubmit');
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      alertBox.hidden = true;
-      alertBox.className = 'form-alert';
-
-      const fd = new FormData(form);
-      const payload = {
-        customer_name: fd.get('customer_name'),
-        customer_wa: fd.get('customer_wa'),
-        type: fd.get('type'),
-        device_info: fd.get('device_info'),
-        message: fd.get('message'),
-        website: fd.get('website')
-      };
-
       submitBtn.disabled = true;
       submitBtn.textContent = 'Mengirim...';
-
       try {
         const res = await fetch('/api/public/inquiries', {
           method: 'POST',
@@ -545,7 +503,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Gagal mengirim permintaan.');
-        alertBox.textContent = data.message || 'Penawaran berhasil dikirim!';
+        alertBox.textContent = successText || data.message || 'Berhasil dikirim!';
         alertBox.classList.add('ok');
         alertBox.hidden = false;
         form.reset();
@@ -555,9 +513,51 @@
         alertBox.hidden = false;
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Kirim Penawaran ke MG STORE';
+        submitBtn.textContent = defaultBtnText;
       }
     });
+  }
+
+  function initAnimationsAndScroll() {
+    const bar = $('scrollProgress');
+    const navAnchors = [...document.querySelectorAll('.nav-links a')];
+    const sections = navAnchors.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+    const updateScrollState = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (bar && docHeight > 0) bar.value = Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)));
+      let currentId = '';
+      for (const sec of sections) {
+        if (scrollTop >= sec.offsetTop - 160) currentId = '#' + sec.id;
+      }
+      navAnchors.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === currentId));
+    };
+
+    window.addEventListener('scroll', updateScrollState, { passive: true });
+    updateScrollState();
+
+    // Lenis inertial smooth scroll
+    if (typeof window.Lenis === 'function') {
+      const lenis = new window.Lenis({ duration: 1.05, smoothWheel: true });
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    }
+
+    // GSAP hero entrance choreography
+    if (window.gsap) {
+      window.gsap.from('.gsap-hero', {
+        y: 26,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity'
+      });
+    }
   }
 
   async function loadStoreData() {
@@ -572,10 +572,8 @@
     }
     renderSettings();
     renderCatalog();
-    revealElements();
   }
 
-  // Event wiring
   $('q').addEventListener('input', renderCatalog);
   $('statusFilter').addEventListener('change', renderCatalog);
   $('priceFilter').addEventListener('change', renderCatalog);
@@ -587,34 +585,12 @@
   $('compareClear').addEventListener('click', () => { compareIds = []; renderCatalog(); });
   $('compareOpen').addEventListener('click', openCompareModal);
 
-  document.addEventListener('scroll', (e) => {
-    const track = e.target;
-    if (!track || !track.matches || !track.matches('[data-gal]')) return;
-    const idx = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)) + 1;
-    const counter = track.parentElement.querySelector('[data-gal-count]');
-    if (counter) counter.textContent = `${idx} / ${track.children.length}`;
-  }, true);
-
   document.addEventListener('click', (e) => {
-    const step = e.target.closest('[data-gal-step]');
-    if (step) {
-      const track = step.parentElement.querySelector('[data-gal]');
-      if (track) track.scrollBy({ left: Number(step.dataset.galStep) * track.clientWidth, behavior: 'smooth' });
-      return;
-    }
     const thumb = e.target.closest('[data-thumb]');
     if (thumb) {
       const main = $('mgMainImg');
       if (main) main.src = thumb.dataset.thumb;
       document.querySelectorAll('.mg-thumb').forEach((t) => t.classList.toggle('on', t === thumb));
-      return;
-    }
-    const pickSrv = e.target.closest('[data-pick-srv]');
-    if (pickSrv) {
-      const inp = $('srvDeviceInput');
-      inp.value = `${pickSrv.dataset.pickSrv} – `;
-      inp.focus();
-      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     const qcBtn = e.target.closest('[data-qc]');
@@ -652,88 +628,13 @@
     if (e.key === 'Escape' && !$('productModal').hidden) closeProductModal();
   });
 
-  // Scroll progress bar, capsule navbar shrink & active section spy
-  function initScrollChoreography() {
-    const bar = $('scrollProgress');
-    const navShell = document.querySelector('.nav-shell');
-    const navAnchors = [...document.querySelectorAll('.nav-links a')];
-    const sections = navAnchors
-      .map((a) => document.querySelector(a.getAttribute('href')))
-      .filter(Boolean);
-
-    const onScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (bar && docHeight > 0) {
-        bar.value = Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)));
-      }
-      if (navShell) {
-        navShell.classList.toggle('scrolled', scrollTop > 40);
-      }
-      let currentId = '';
-      for (const sec of sections) {
-        if (scrollTop >= sec.offsetTop - 160) currentId = '#' + sec.id;
-      }
-      navAnchors.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === currentId));
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
-
-  // Interactive 2D Canvas Cursor Spotlight (100% CSP-safe, zero inline CSS)
-  function initCursorSpotlight() {
-    const cvs = $('spotlightCanvas');
-    if (!cvs) return;
-    const ctx = cvs.getContext('2d');
-    let w = (cvs.width = window.innerWidth);
-    let h = (cvs.height = window.innerHeight);
-    let tx = w * 0.65;
-    let ty = h * 0.35;
-    let cx = tx;
-    let cy = ty;
-
-    window.addEventListener('resize', () => {
-      w = cvs.width = window.innerWidth;
-      h = cvs.height = window.innerHeight;
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      tx = e.clientX;
-      ty = e.clientY;
-    }, { passive: true });
-
-    function drawSpotlight() {
-      cx += (tx - cx) * 0.09;
-      cy += (ty - cy) * 0.09;
-      ctx.clearRect(0, 0, w, h);
-      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 420);
-      grad.addColorStop(0, isLight ? 'rgba(184, 137, 44, 0.10)' : 'rgba(229, 193, 123, 0.09)');
-      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-      requestAnimationFrame(drawSpotlight);
-    }
-    requestAnimationFrame(drawSpotlight);
-  }
-
-  const heroXrayBtn = $('heroXrayBtn');
-  if (heroXrayBtn) {
-    heroXrayBtn.addEventListener('click', () => {
-      if (typeof window.mgStoreSet3DMode === 'function') {
-        window.mgStoreSet3DMode('exploded');
-      }
-    });
-  }
-
   initTheme();
   initMobileMenu();
-  initScrollChoreography();
-  initCursorSpotlight();
-  initServiceForm();
-  initTradeForm();
+  initAnimationsAndScroll();
+  initFormHandler('serviceForm', 'srvAlert', 'srvSubmit', 'service', 'Kirim Booking & Minta Dihubungi', 'Booking service diterima! Teknisi MG STORE akan segera menghubungi kamu via WhatsApp.');
+  initFormHandler('tradeForm', 'tradeAlert', 'tradeSubmit', null, 'Kirim Penawaran ke MG STORE', 'Penawaran berhasil dikirim! Admin MG STORE akan segera menghubungi kamu.');
   renderStaticSections();
   renderSettings();
+  refreshIcons();
   loadStoreData();
 })();
