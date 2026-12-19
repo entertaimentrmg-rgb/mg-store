@@ -560,6 +560,16 @@
         <strong>Catatan Kondisi:</strong><br>
         ${esc(p.condition_notes || 'Unit sudah lolos inspeksi 20+ titik fungsi dan siap pakai.')}
       </div>
+      <div class="qc-cert">
+        <div class="qc-cert-left">
+          <i data-lucide="badge-check"></i>
+          <div>
+            <strong>SERTIFIKAT LOLOS QC MG STORE</strong>
+            <span>20/20 Titik Hardware, Layar, Baterai &amp; Sinyal Terverifikasi</span>
+          </div>
+        </div>
+        <span class="qc-cert-id mono">QC-MG-${String(p.id).padStart(4, '0')}</span>
+      </div>
       ${!p.sold ? `
       <div class="calc-box">
         <div class="calc-head"><span>Simulasi Pembayaran / Cicilan</span><span>Estimasi 0%</span></div>
@@ -579,6 +589,7 @@
 
     $('productModal').hidden = false;
     document.body.style.overflow = 'hidden';
+    refreshIcons();
   }
 
   function openCompareModal() {
@@ -612,6 +623,7 @@
     `;
     $('productModal').hidden = false;
     document.body.style.overflow = 'hidden';
+    refreshIcons();
   }
 
   function closeProductModal() {
@@ -801,6 +813,68 @@
   $('estCond').addEventListener('change', updateEstimator);
   $('srvBrand').addEventListener('change', updateServiceEstimator);
   $('srvType').addEventListener('change', updateServiceEstimator);
+  // Smart Phone Concierge Matchmaker
+  let cgBudget = 'any';
+  let cgNeed = 'allround';
+
+  function renderConciergeMatches() {
+    const box = $('conciergeResults');
+    if (!box) return;
+    const ready = products.filter((p) => !p.sold);
+    const scored = ready.map((p) => {
+      let score = 72;
+      const text = `${p.name} ${p.brand} ${p.spec} ${p.condition_notes}`.toLowerCase();
+      if (cgBudget === 'under15') score += p.price <= 1500000 ? 22 : -30;
+      else if (cgBudget === '15to25') score += p.price >= 1400000 && p.price <= 2500000 ? 22 : -20;
+      else if (cgBudget === 'over25') score += p.price > 2500000 ? 24 : -15;
+      else score += 12;
+
+      if (cgNeed === '5g') score += text.includes('5g') ? 16 : -10;
+      else if (cgNeed === 'camera') score += (text.includes('108mp') || text.includes('a36') || text.includes('pro')) ? 16 : 4;
+      else if (cgNeed === 'value') score += p.price <= 1500000 ? 18 : 2;
+      else score += p.featured ? 12 : 8;
+
+      const pct = Math.max(60, Math.min(99, score));
+      return { p, pct };
+    }).sort((a, b) => b.pct - a.pct);
+
+    if (!scored.length) {
+      box.innerHTML = '<div class="empty">Belum ada unit ready saat ini.</div>';
+      return;
+    }
+
+    box.innerHTML = scored.slice(0, 3).map(({ p, pct }) => `
+      <div class="cg-item">
+        <img src="${esc(productImages(p)[0])}" alt="${esc(p.name)}" loading="lazy">
+        <div>
+          <span class="cg-match mono">${pct}% COCOK · ${esc(p.brand)}</span>
+          <h4>${esc(p.name)}</h4>
+          <p>${esc(p.spec || '-')} · ${esc(p.warranty || 'Bisa Nego')}</p>
+          <div class="cg-price">${formatRp(p.price)}</div>
+        </div>
+        <button type="button" class="btn-primary sm" data-cg-open="${p.id}">Lihat Unit</button>
+      </div>
+    `).join('');
+  }
+
+  function openConcierge() {
+    renderConciergeMatches();
+    $('conciergeModal').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeConcierge() {
+    $('conciergeModal').hidden = true;
+    if ($('productModal').hidden && $('lightboxModal').hidden && $('cmdModal').hidden) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  const openConciergeBtn = $('openConciergeBtn');
+  if (openConciergeBtn) openConciergeBtn.addEventListener('click', openConcierge);
+  const conciergeClose = $('conciergeClose');
+  if (conciergeClose) conciergeClose.addEventListener('click', closeConcierge);
+
   $('compareClear').addEventListener('click', () => { compareIds = []; renderCatalog(); });
   $('compareOpen').addEventListener('click', openCompareModal);
   $('cmdTrigger').addEventListener('click', openCommandPalette);
@@ -867,6 +941,30 @@
   });
 
   document.addEventListener('click', (e) => {
+    const cgBudgetBtn = e.target.closest('[data-cg-budget]');
+    if (cgBudgetBtn) {
+      cgBudget = cgBudgetBtn.dataset.cgBudget;
+      document.querySelectorAll('[data-cg-budget]').forEach((b) => b.classList.toggle('on', b === cgBudgetBtn));
+      renderConciergeMatches();
+      return;
+    }
+    const cgNeedBtn = e.target.closest('[data-cg-need]');
+    if (cgNeedBtn) {
+      cgNeed = cgNeedBtn.dataset.cgNeed;
+      document.querySelectorAll('[data-cg-need]').forEach((b) => b.classList.toggle('on', b === cgNeedBtn));
+      renderConciergeMatches();
+      return;
+    }
+    const cgOpen = e.target.closest('[data-cg-open]');
+    if (cgOpen) {
+      closeConcierge();
+      openProductModal(Number(cgOpen.dataset.cgOpen));
+      return;
+    }
+    if (e.target === $('conciergeModal')) {
+      closeConcierge();
+      return;
+    }
     const cmdBtn = e.target.closest('[data-cmd-kind]');
     if (cmdBtn) {
       const kind = cmdBtn.dataset.cmdKind;
@@ -995,6 +1093,10 @@
       else if (e.key === 'ArrowLeft') stepLightbox(-1);
       return;
     }
+    if (!$('conciergeModal').hidden && e.key === 'Escape') {
+      closeConcierge();
+      return;
+    }
     if (!$('cmdModal').hidden && e.key === 'Escape') {
       closeCommandPalette();
       return;
@@ -1011,4 +1113,9 @@
   renderSettings();
   refreshIcons();
   loadStoreData();
+
+  // Register lightweight PWA Service Worker for instant repeat visits
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
 })();

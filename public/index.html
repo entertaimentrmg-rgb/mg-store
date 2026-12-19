@@ -82,7 +82,8 @@
       <p class="hero-sub gsap-hero">Dikurasi ketat melewati 20+ titik uji hardware, foto unit apa adanya, dan layanan Service HP bergaransi resmi toko.</p>
       <div class="hero-cta gsap-hero">
         <a class="btn-primary lg" href="#katalog">Jelajahi Katalog</a>
-        <a class="btn-ghost-light lg" href="#service">Konsultasi Service ›</a>
+        <button class="btn-ghost-light lg" type="button" id="openConciergeBtn"><i data-lucide="sparkles"></i> Bantu Pilih HP</button>
+        <a class="btn-ghost-light lg" href="#service">Service HP ›</a>
       </div>
       <div class="hero-stats-bar gsap-hero" id="stats"></div>
       <div class="hero-trust-strip gsap-hero">
@@ -481,6 +482,38 @@
       <figcaption class="lb-caption mono" id="lbCaption"></figcaption>
     </figure>
     <button class="lb-nav next" id="lbNext" type="button" aria-label="Foto berikutnya">&#8250;</button>
+  </div>
+
+  <!-- GUIDED SMART PHONE CONCIERGE MODAL -->
+  <div class="modal-backdrop" id="conciergeModal" hidden role="dialog" aria-modal="true" aria-labelledby="conciergeTitle">
+    <div class="modal-card concierge-card">
+      <button class="modal-close" id="conciergeClose" type="button" aria-label="Tutup">&times;</button>
+      <span class="eyebrow">MG STORE CONCIERGE · SMART MATCH</span>
+      <h3 id="conciergeTitle">Temukan HP paling pas untukmu.</h3>
+      <p class="sec-sub">Pilih budget dan prioritas utamamu — kami langsung cocokkan dengan stok ready hari ini.</p>
+
+      <div class="cg-group">
+        <span class="cg-label">1. Rentang Budget</span>
+        <div class="cg-options" role="group" aria-label="Pilih budget">
+          <button type="button" class="cg-opt on" data-cg-budget="any">Semua Budget</button>
+          <button type="button" class="cg-opt" data-cg-budget="under15">≤ Rp1,5 Juta</button>
+          <button type="button" class="cg-opt" data-cg-budget="15to25">Rp1,5 – 2,5 Juta</button>
+          <button type="button" class="cg-opt" data-cg-budget="over25">&gt; Rp2,5 Juta</button>
+        </div>
+      </div>
+
+      <div class="cg-group">
+        <span class="cg-label">2. Prioritas Utama</span>
+        <div class="cg-options" role="group" aria-label="Pilih prioritas">
+          <button type="button" class="cg-opt on" data-cg-need="allround">Seimbang &amp; Awet</button>
+          <button type="button" class="cg-opt" data-cg-need="5g">5G &amp; Update Panjang</button>
+          <button type="button" class="cg-opt" data-cg-need="camera">Kamera &amp; Konten</button>
+          <button type="button" class="cg-opt" data-cg-need="value">Hemat &amp; Harian</button>
+        </div>
+      </div>
+
+      <div class="cg-results" id="conciergeResults"></div>
+    </div>
   </div>
 
   <!-- DYNAMIC JSON-LD STRUCTURED DATA FOR RICH SEARCH -->
